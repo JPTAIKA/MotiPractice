@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MOTII.NET | ティアランキング</title>
     <meta name="description" content="MOTII.NETのマインクラフト PvP プラクティスサーバー公式リアルタイム ティアランキング。総合Tier Ptおよび各キットのティア（LT5〜HT1）を掲載。">
+    <link rel="canonical" href="https://motii.net/leaderboard">
+    <script>
+        if (location.pathname === '/leaderboard.html') {
+            history.replaceState(null, '', '/leaderboard' + location.search + location.hash);
+        }
+    </script>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,18 +37,18 @@
     <!-- Navigation Header -->
     <header class="header">
         <div class="nav-container">
-            <a href="index.html" class="logo" id="nav-logo">
+            <a href="/" class="logo" id="nav-logo">
                 <img src="assets/logo.png" alt="Mochi Logo" class="logo-img">
                 <span class="logo-moti">MOTII</span><span class="logo-gg">.NET</span>
             </a>
             
             <nav class="nav-menu" id="nav-menu">
-                <a href="index.html#features" class="nav-link" id="link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
-                <a href="leaderboard.html" class="nav-link active" id="link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
-                <a href="index.html#cosmetics" class="nav-link" id="link-cosmetics"><i class="fa-solid fa-wand-magic-sparkles"></i> 演出効果</a>
-                <a href="index.html#rules" class="nav-link" id="link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
-                <a href="index.html#join" class="nav-link" id="link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
-                <a href="index.html#status" class="nav-link" id="link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
+                <a href="/#features" class="nav-link" id="link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
+                <a href="/leaderboard" class="nav-link active" id="link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
+                <a href="/#cosmetics" class="nav-link" id="link-cosmetics"><i class="fa-solid fa-wand-magic-sparkles"></i> 演出効果</a>
+                <a href="/#rules" class="nav-link" id="link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
+                <a href="/#join" class="nav-link" id="link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
+                <a href="/#status" class="nav-link" id="link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
             </nav>
             
             <div class="nav-cta">
@@ -61,14 +67,14 @@
     <div class="mobile-drawer" id="mobile-drawer">
         <button class="mobile-drawer-close" id="mobile-drawer-close"><i class="fa-solid fa-xmark"></i></button>
         <div class="drawer-links">
-            <a href="index.html#home" class="drawer-link" id="drawer-link-home"><i class="fa-solid fa-house"></i> ホーム</a>
-            <a href="index.html#features" class="drawer-link" id="drawer-link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
-            <a href="leaderboard.html" class="drawer-link active" id="drawer-link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
-            <a href="index.html#cosmetics" class="drawer-link" id="drawer-link-cosmetics"><i class="fa-solid fa-skull"></i> キル効果</a>
-            <a href="index.html#victorydances" class="drawer-link" id="drawer-link-victorydances"><i class="fa-solid fa-trophy"></i> ビクトリーダンス</a>
-            <a href="index.html#rules" class="drawer-link" id="drawer-link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
-            <a href="index.html#join" class="drawer-link" id="drawer-link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
-            <a href="index.html#status" class="drawer-link" id="drawer-link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
+            <a href="/#home" class="drawer-link" id="drawer-link-home"><i class="fa-solid fa-house"></i> ホーム</a>
+            <a href="/#features" class="drawer-link" id="drawer-link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
+            <a href="/leaderboard" class="drawer-link active" id="drawer-link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
+            <a href="/#cosmetics" class="drawer-link" id="drawer-link-cosmetics"><i class="fa-solid fa-skull"></i> キル効果</a>
+            <a href="/#victorydances" class="drawer-link" id="drawer-link-victorydances"><i class="fa-solid fa-trophy"></i> ビクトリーダンス</a>
+            <a href="/#rules" class="drawer-link" id="drawer-link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
+            <a href="/#join" class="drawer-link" id="drawer-link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
+            <a href="/#status" class="drawer-link" id="drawer-link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
             <a href="https://discord.gg/Rg6s89bP97" target="_blank" rel="noopener noreferrer" class="btn btn-discord-nav" style="margin-top: 1.5rem; width: 100%; justify-content: center;">
                 <i class="fa-brands fa-discord"></i> Discordに参加
             </a>
@@ -197,14 +203,14 @@
             </div>
             <div class="footer-links">
                 <h4>リンク</h4>
-                <a href="index.html#home">ホーム</a>
-                <a href="index.html#features">特徴</a>
-                <a href="leaderboard.html">ランキング</a>
-                <a href="index.html#cosmetics">キル効果</a>
-                <a href="index.html#victorydances">ビクトリーダンス</a>
-                <a href="index.html#rules">ルール</a>
-                <a href="index.html#join">参加方法</a>
-                <a href="index.html#status">ステータス</a>
+                <a href="/#home">ホーム</a>
+                <a href="/#features">特徴</a>
+                <a href="/leaderboard">ランキング</a>
+                <a href="/#cosmetics">キル効果</a>
+                <a href="/#victorydances">ビクトリーダンス</a>
+                <a href="/#rules">ルール</a>
+                <a href="/#join">参加方法</a>
+                <a href="/#status">ステータス</a>
             </div>
             <div class="footer-social">
                 <h4>コミュニティ</h4>

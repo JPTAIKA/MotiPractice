@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // DOM Elements
     const header = document.querySelector('.header');
+    const navLogo = document.getElementById('nav-logo');
     const navLinks = document.querySelectorAll('.nav-link');
     const drawerLinks = document.querySelectorAll('.drawer-link');
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
@@ -71,9 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     current = section.id;
                 }
             }
-            let targetHref = current ? `index.html#${current}` : '';
+            let targetHref = current ? `/#${current}` : '';
             if (current === 'victorydances') {
-                targetHref = 'index.html#cosmetics';
+                targetHref = '/#cosmetics';
             }
             navLinks.forEach(link => {
                 const href = link.getAttribute('href') || '';
@@ -85,6 +86,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     };
+
+    if (navLogo && !isLeaderboardPage) {
+        navLogo.addEventListener('click', (event) => {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            if (location.pathname !== '/' || location.hash) {
+                history.replaceState(null, '', '/' + location.search);
+            }
+        });
+    }
 
     window.addEventListener('scroll', () => {
         if (!scrollTicking) {
