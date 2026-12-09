@@ -1655,3 +1655,124 @@ body {
         font-size: 0.82rem;
     }
 }
+
+/* ==========================================================================
+   Combat Tier Badges & Tier Leaderboard Enhancements (LT5 - HT1)
+   ========================================================================== */
+.player-name-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+}
+
+.player-combat-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+}
+
+.tier-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+}
+
+.tier-mini-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.tier-mini-more {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    align-self: center;
+}
+
+.player-tier-pts {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #7c3aed;
+}
+
+.player-tier-pts small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+.tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+}
+
+.tier-sub-meta {
+    margin-top: 0.22rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.stat-wl-text {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stat-wl-text small {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.tier-ht1 { background: linear-gradient(135deg, #d946ef 0%, #ec4899 100%); }
+.tier-lt1 { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+.tier-ht2 { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+.tier-lt2 { background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); color: #1e293b; }
+.tier-ht3 { background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%); }
+.tier-lt3 { background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%); }
+.tier-ht4 { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); }
+.tier-lt4 { background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); color: #052e16; }
+.tier-ht5 { background: linear-gradient(135deg, #64748b 0%, #475569 100%); }
+.tier-lt5 { background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); }
+.tier-unranked {
+    background: #e2e8f0;
+    color: #64748b;
+    box-shadow: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .tier-chips-row {
+        display: none;
+    }
+    .tier-badge {
+        min-width: 46px;
+        padding: 0.2rem 0.52rem;
+        font-size: 0.74rem;
+    }
+    .player-tier-pts {
+        font-size: 0.92rem;
+    }
+}

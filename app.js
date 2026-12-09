@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const leaderboardBody = document.getElementById('leaderboard-body');
     const leaderboardSearchInput = document.getElementById('leaderboard-search-input');
     const thRatingType = document.getElementById('th-rating-type');
+    const thMidType = document.getElementById('th-mid-type');
     const thExtraType = document.getElementById('th-extra-type');
     const currentKitTitle = document.getElementById('current-kit-title');
     const kitTabs = document.querySelectorAll('.kit-tab');
@@ -298,6 +299,54 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     };
 
+    const TIER_META = {
+        HT1: { order: 10, points: 50, cls: 'tier-ht1' },
+        LT1: { order: 9,  points: 36, cls: 'tier-lt1' },
+        HT2: { order: 8,  points: 24, cls: 'tier-ht2' },
+        LT2: { order: 7,  points: 16, cls: 'tier-lt2' },
+        HT3: { order: 6,  points: 10, cls: 'tier-ht3' },
+        LT3: { order: 5,  points: 6,  cls: 'tier-lt3' },
+        HT4: { order: 4,  points: 4,  cls: 'tier-ht4' },
+        LT4: { order: 3,  points: 3,  cls: 'tier-lt4' },
+        HT5: { order: 2,  points: 2,  cls: 'tier-ht5' },
+        LT5: { order: 1,  points: 1,  cls: 'tier-lt5' }
+    };
+
+    const getTierMeta = (code) => {
+        if (!code) return null;
+        return TIER_META[String(code).trim().toUpperCase()] || null;
+    };
+
+    const renderTierBadge = (code, extraSub = '') => {
+        const meta = getTierMeta(code);
+        if (!meta) {
+            return `<span class="tier-badge tier-unranked">未認定</span>`;
+        }
+        const safeCode = escapeHtml(String(code).toUpperCase());
+        const subHtml = extraSub ? `<div class="tier-sub-meta">${extraSub}</div>` : '';
+        return `<span class="tier-badge ${meta.cls}">${safeCode}</span>${subHtml}`;
+    };
+
+    const renderEarnedKitChips = (tiersObj) => {
+        if (!tiersObj || typeof tiersObj !== 'object') return '';
+        const entries = Object.entries(tiersObj)
+            .filter(([, v]) => v && v.tier && getTierMeta(v.tier))
+            .sort((a, b) => {
+                const oa = getTierMeta(a[1].tier).order;
+                const ob = getTierMeta(b[1].tier).order;
+                if (ob !== oa) return ob - oa;
+                return (Number(b[1].rp) || 0) - (Number(a[1].rp) || 0);
+            });
+        if (entries.length === 0) return '';
+        const visible = entries.slice(0, 4).map(([kitName, info]) => {
+            const code = String(info.tier).toUpperCase();
+            const meta = getTierMeta(code);
+            return `<span class="tier-mini-chip ${meta.cls}">${escapeHtml(kitName)} <b>${escapeHtml(code)}</b></span>`;
+        }).join('');
+        const more = entries.length > 4 ? `<span class="tier-mini-more">+${entries.length - 4}</span>` : '';
+        return `<div class="tier-chips-row">${visible}${more}</div>`;
+    };
+
     function buildRowElement(p, rank, useLightMobileAvatar) {
         let rankClass = 'rank-normal';
         let rankDisplay = `<span class="rank-badge">${rank}</span>`;
@@ -328,18 +377,54 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `onerror="this.onerror=null;this.src='assets/logo.png';"`
             : `onerror="this.onerror=null;this.src='${cravatarUrl}';this.className='player-avatar';"`;
 
-        tr.innerHTML = `
-            <td>${rankDisplay}</td>
-            <td>
-                <div class="player-info-cell">
-                    <img class="${avatarClass}" src="${primaryAvatarUrl}" alt="${safeName}" width="${imgSize}" height="${imgSize}" loading="lazy" decoding="async" ${onErrorAttr}>
-                    <span class="player-name">${safeName}</span>
-                </div>
-            </td>
-            <td><span class="player-elo-val">${Number(p.elo) || 0}</span></td>
-            <td>${Number(p.wins) || 0}</td>
-            <td>${Number(p.extraValue) || 0}</td>
-        `;
+        if (p.mode === 'global') {
+            const titleHtml = p.combatTitle
+                ? `<div class="player-combat-title">${escapeHtml(p.combatTitle)}</div>`
+                : '';
+            const chipsHtml = renderEarnedKitChips(p.tiers);
+            const highestKitSub = p.highestTierKit ? escapeHtml(p.highestTierKit) : '';
+            tr.innerHTML = `
+                <td>${rankDisplay}</td>
+                <td>
+                    <div class="player-info-cell">
+                        <img class="${avatarClass}" src="${primaryAvatarUrl}" alt="${safeName}" width="${imgSize}" height="${imgSize}" loading="lazy" decoding="async" ${onErrorAttr}>
+                        <div class="player-name-stack">
+                            <span class="player-name">${safeName}</span>
+                            ${titleHtml}
+                            ${chipsHtml}
+                        </div>
+                    </div>
+                </td>
+                <td><span class="player-tier-pts">${Number(p.tierPoints) || 0} <small>Pt</small></span></td>
+                <td>${renderTierBadge(p.highestTier, highestKitSub)}</td>
+                <td><span class="stat-wl-text">${Number(p.wins) || 0}勝 <small>/ ${Number(p.kills) || 0}キル</small></span></td>
+            `;
+        } else {
+            let subDetail = '';
+            if (p.manual) {
+                subDetail = '認定ティア';
+            } else if (p.inPromo) {
+                subDetail = `昇格戦中 (${p.promoWins}勝-${p.promoLosses}敗)`;
+            } else {
+                subDetail = `${Number(p.rp) || 0} / 100 RP`;
+            }
+            const totalGames = (Number(p.wins) || 0) + (Number(p.losses) || 0);
+            const wr = totalGames > 0 ? Math.round(((Number(p.wins) || 0) / totalGames) * 100) : null;
+            const wrHtml = wr !== null ? `<div class="tier-sub-meta">勝率 ${wr}%</div>` : '';
+
+            tr.innerHTML = `
+                <td>${rankDisplay}</td>
+                <td>
+                    <div class="player-info-cell">
+                        <img class="${avatarClass}" src="${primaryAvatarUrl}" alt="${safeName}" width="${imgSize}" height="${imgSize}" loading="lazy" decoding="async" ${onErrorAttr}>
+                        <span class="player-name">${safeName}</span>
+                    </div>
+                </td>
+                <td>${renderTierBadge(p.tier, subDetail)}</td>
+                <td><span class="player-tier-pts">+${Number(p.points) || 0} <small>Pt</small></span></td>
+                <td><span class="stat-wl-text">${Number(p.wins) || 0}勝 - ${Number(p.losses) || 0}敗</span>${wrHtml}</td>
+            `;
+        }
         return tr;
     }
 
@@ -411,55 +496,96 @@ document.addEventListener('DOMContentLoaded', () => {
         let filteredPlayers = [];
 
         if (currentKit === 'global') {
-            if (thRatingType) thRatingType.innerText = 'ELO (総合レート)';
-            if (thExtraType) thExtraType.innerText = 'キル数';
+            if (thRatingType) thRatingType.innerText = '総合 Tier Pt';
+            if (thMidType) thMidType.innerText = '最高ティア';
+            if (thExtraType) thExtraType.innerText = '勝利 / キル';
 
-            filteredPlayers = allPlayers.map(p => ({
-                username: p.username,
-                shortId: p.shortId,
-                elo: p.elo,
-                wins: p.wins,
-                extraValue: p.kills
-            }));
+            filteredPlayers = allPlayers.map(p => {
+                const meta = getTierMeta(p.highestTier);
+                return {
+                    mode: 'global',
+                    username: p.username,
+                    shortId: p.shortId,
+                    tierPoints: Number(p.tierPoints) || 0,
+                    highestTier: p.highestTier || '',
+                    highestTierKit: p.highestTierKit || '',
+                    highestRankOrder: meta ? meta.order : 0,
+                    combatTitle: p.combatTitle || '',
+                    tiers: p.tiers || {},
+                    wins: Number(p.wins) || 0,
+                    kills: Number(p.kills) || 0
+                };
+            });
+
+            if (searchQuery !== '') {
+                filteredPlayers = filteredPlayers.filter(p =>
+                    p.username.toLowerCase().includes(searchQuery) ||
+                    p.shortId.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            filteredPlayers.sort((a, b) => {
+                if (b.tierPoints !== a.tierPoints) return b.tierPoints - a.tierPoints;
+                if (b.highestRankOrder !== a.highestRankOrder) return b.highestRankOrder - a.highestRankOrder;
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                if (b.kills !== a.kills) return b.kills - a.kills;
+                return a.username.localeCompare(b.username);
+            });
         } else {
-            if (thRatingType) thRatingType.innerText = 'ELO (キットレート)';
-            if (thExtraType) thExtraType.innerText = '敗北数';
+            if (thRatingType) thRatingType.innerText = 'ティア / RP';
+            if (thMidType) thMidType.innerText = 'Tier Pt';
+            if (thExtraType) thExtraType.innerText = 'ランク戦績';
 
             const targetKitLower = currentKit.toLowerCase();
             for (let i = 0; i < allPlayers.length; i++) {
                 const p = allPlayers[i];
-                const kits = p.kits;
-                if (!kits) continue;
-                let kitData = kits[currentKit] || null;
-                if (!kitData) {
-                    const keys = Object.keys(kits);
+                const tiers = p.tiers;
+                if (!tiers || typeof tiers !== 'object') continue;
+                let tierData = tiers[currentKit] || null;
+                if (!tierData) {
+                    const keys = Object.keys(tiers);
                     for (let k = 0; k < keys.length; k++) {
                         if (keys[k].toLowerCase() === targetKitLower) {
-                            kitData = kits[keys[k]];
+                            tierData = tiers[keys[k]];
                             break;
                         }
                     }
                 }
-                if (kitData) {
+                if (tierData && tierData.tier && getTierMeta(tierData.tier)) {
+                    const meta = getTierMeta(tierData.tier);
                     filteredPlayers.push({
+                        mode: 'kit',
                         username: p.username,
                         shortId: p.shortId,
-                        elo: kitData.elo || 1000,
-                        wins: kitData.wins || 0,
-                        extraValue: kitData.losses || 0
+                        tier: String(tierData.tier).toUpperCase(),
+                        rankOrder: Number(tierData.rankOrder) || meta.order,
+                        points: Number(tierData.points) || meta.points,
+                        rp: Number(tierData.rp) || 0,
+                        wins: Number(tierData.wins) || 0,
+                        losses: Number(tierData.losses) || 0,
+                        manual: Boolean(tierData.manual),
+                        inPromo: Boolean(tierData.inPromo),
+                        promoWins: Number(tierData.promoWins) || 0,
+                        promoLosses: Number(tierData.promoLosses) || 0
                     });
                 }
             }
+
+            if (searchQuery !== '') {
+                filteredPlayers = filteredPlayers.filter(p =>
+                    p.username.toLowerCase().includes(searchQuery) ||
+                    p.shortId.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            filteredPlayers.sort((a, b) => {
+                if (b.rankOrder !== a.rankOrder) return b.rankOrder - a.rankOrder;
+                if (b.rp !== a.rp) return b.rp - a.rp;
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                return a.username.localeCompare(b.username);
+            });
         }
 
-        if (searchQuery !== '') {
-            filteredPlayers = filteredPlayers.filter(p =>
-                p.username.toLowerCase().includes(searchQuery) ||
-                p.shortId.toLowerCase().includes(searchQuery)
-            );
-        }
-
-        filteredPlayers.sort((a, b) => b.elo - a.elo);
         renderLeaderboard(filteredPlayers);
     }
 
@@ -506,15 +632,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!p) return acc;
                 const uname = p.username || 'Unknown';
                 if (isLikelyBot(uname)) return acc;
+                const tiers = (p.tiers && typeof p.tiers === 'object') ? p.tiers : {};
+                let computedPts = Number(p.tierPoints) || 0;
+                let bestTier = p.highestTier || '';
+                let bestKit = p.highestTierKit || '';
+                if (computedPts === 0 && Object.keys(tiers).length > 0) {
+                    let bestOrder = 0;
+                    for (const [kName, tObj] of Object.entries(tiers)) {
+                        const m = tObj && getTierMeta(tObj.tier);
+                        if (!m) continue;
+                        computedPts += Number(tObj.points) || m.points;
+                        if (m.order > bestOrder) {
+                            bestOrder = m.order;
+                            bestTier = String(tObj.tier).toUpperCase();
+                            bestKit = kName;
+                        }
+                    }
+                }
                 acc.push({
                     uuid: key,
                     username: uname,
-                    elo: p.elo || 1000,
-                    wins: p.wins || 0,
-                    losses: p.losses || 0,
-                    kills: p.kills || 0,
-                    shortId: p.shortId || '',
-                    kits: p.kits || {}
+                    tierPoints: computedPts,
+                    highestTier: bestTier,
+                    highestTierKit: bestKit,
+                    combatTitle: p.combatTitle || '',
+                    tiers: tiers,
+                    wins: Number(p.wins) || 0,
+                    losses: Number(p.losses) || 0,
+                    kills: Number(p.kills) || 0,
+                    shortId: p.shortId || ''
                 });
                 return acc;
             }, []);

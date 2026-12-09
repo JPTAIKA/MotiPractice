@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOTII.NET | ランキングリーダーボード</title>
-    <meta name="description" content="MOTII.NETのマインクラフト PvP プラクティスサーバー公式リアルタイムランキング。各キット対戦のELOレートとトッププレイヤー情報を掲載。">
+    <title>MOTII.NET | ティアランキング</title>
+    <meta name="description" content="MOTII.NETのマインクラフト PvP プラクティスサーバー公式リアルタイム ティアランキング。総合Tier Ptおよび各キットのティア（LT5〜HT1）を掲載。">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,8 +82,8 @@
     <main style="padding-top: 100px; min-height: calc(100vh - 300px);">
         <!-- Leaderboard Hero Header -->
         <section class="section" style="padding-bottom: 0;">
-            <h2 class="section-title">PLAYER LEADERBOARD <span class="accent-line"></span></h2>
-            <p class="section-subtitle">サーバー全体の統計およびキットごとのリアルタイムレーティング</p>
+            <h2 class="section-title">TIER LEADERBOARD <span class="accent-line"></span></h2>
+            <p class="section-subtitle">サーバー全体の総合ティアポイント（Tier Pt）および各キットのリアルタイムティア（LT5〜HT1）ランキング</p>
         </section>
 
         <!-- Kit Selector Section -->
@@ -91,40 +91,48 @@
             <div class="kit-selector-container">
                 <div class="kit-tabs">
                     <button class="kit-tab active" data-kit="global">
-                        <i class="fa-solid fa-globe"></i>
+                        <i class="fa-solid fa-trophy"></i>
                         <span>総合 (Global)</span>
                     </button>
-                    <button class="kit-tab" data-kit="sumo">
-                        <i class="fa-solid fa-circle-dot"></i>
-                        <span>Sumo</span>
+                    <button class="kit-tab" data-kit="Vanilla">
+                        <i class="fa-solid fa-gem"></i>
+                        <span>Vanilla</span>
                     </button>
-                    <button class="kit-tab" data-kit="uhc">
+                    <button class="kit-tab" data-kit="Sword">
+                        <i class="fa-solid fa-khanda"></i>
+                        <span>Sword</span>
+                    </button>
+                    <button class="kit-tab" data-kit="AxePvP">
+                        <i class="fa-solid fa-hammer"></i>
+                        <span>AxePvP</span>
+                    </button>
+                    <button class="kit-tab" data-kit="Mace">
+                        <i class="fa-solid fa-gavel"></i>
+                        <span>Mace</span>
+                    </button>
+                    <button class="kit-tab" data-kit="UHC">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>UHC</span>
                     </button>
-                    <button class="kit-tab" data-kit="sword">
-                        <i class="fa-solid fa-shield-cat"></i>
-                        <span>Sword</span>
+                    <button class="kit-tab" data-kit="Nodebuff">
+                        <i class="fa-solid fa-flask"></i>
+                        <span>Nodebuff</span>
                     </button>
-                    <button class="kit-tab" data-kit="vanilla">
-                        <i class="fa-solid fa-cube"></i>
-                        <span>Vanilla</span>
+                    <button class="kit-tab" data-kit="SMP">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>SMP</span>
                     </button>
-                    <button class="kit-tab" data-kit="boxing">
+                    <button class="kit-tab" data-kit="Sumo">
+                        <i class="fa-solid fa-circle-dot"></i>
+                        <span>Sumo</span>
+                    </button>
+                    <button class="kit-tab" data-kit="Boxing">
                         <i class="fa-solid fa-hand-fist"></i>
                         <span>Boxing</span>
                     </button>
-                    <button class="kit-tab" data-kit="archer">
+                    <button class="kit-tab" data-kit="Bow">
                         <i class="fa-solid fa-crosshairs"></i>
-                        <span>Archer</span>
-                    </button>
-                    <button class="kit-tab" data-kit="crystal">
-                        <i class="fa-solid fa-gem"></i>
-                        <span>Crystal</span>
-                    </button>
-                    <button class="kit-tab" data-kit="axe">
-                        <i class="fa-solid fa-hammer"></i>
-                        <span>Axe</span>
+                        <span>Bow</span>
                     </button>
                 </div>
             </div>
@@ -147,11 +155,11 @@
                         <table class="leaderboard-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 10%;">順位</th>
-                                    <th style="width: 45%; text-align: left;">プレイヤー</th>
-                                    <th style="width: 15%;" id="th-rating-type">ELO (総合レート)</th>
-                                    <th style="width: 15%;">勝利数</th>
-                                    <th style="width: 15%;" id="th-extra-type">キル数</th>
+                                    <th style="width: 9%;">順位</th>
+                                    <th style="width: 41%; text-align: left;">プレイヤー</th>
+                                    <th style="width: 18%;" id="th-rating-type">総合 Tier Pt</th>
+                                    <th style="width: 17%;" id="th-mid-type">最高ティア</th>
+                                    <th style="width: 15%;" id="th-extra-type">勝利 / キル</th>
                                 </tr>
                             </thead>
                             <tbody id="leaderboard-body">
