@@ -615,57 +615,73 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const playersUrl = `${firebaseDbUrl}players.json`;
 
-            const playersRes = await fetch(playersUrl);
-            if (!playersRes.ok) {
-                showLeaderboardError('Firebaseからのデータ取得に失敗しました。');
-                return;
-            }
-            const playersData = await playersRes.json();
-
-            if (!playersData) {
-                showLeaderboardError('ランキングデータがありません。サーバーでプレイヤーがプレイすると自動更新されます。');
-                return;
-            }
-
-            allPlayers = Object.keys(playersData).reduce((acc, key) => {
-                const p = playersData[key];
-                if (!p) return acc;
-                const uname = p.username || 'Unknown';
-                if (isLikelyBot(uname)) return acc;
-                const tiers = (p.tiers && typeof p.tiers === 'object') ? p.tiers : {};
-                let computedPts = Number(p.tierPoints) || 0;
-                let bestTier = p.highestTier || '';
-                let bestKit = p.highestTierKit || '';
-                if (computedPts === 0 && Object.keys(tiers).length > 0) {
-                    let bestOrder = 0;
-                    for (const [kName, tObj] of Object.entries(tiers)) {
-                        const m = tObj && getTierMeta(tObj.tier);
-                        if (!m) continue;
-                        computedPts += Number(tObj.points) || m.points;
-                        if (m.order > bestOrder) {
-                            bestOrder = m.order;
-                            bestTier = String(tObj.tier).toUpperCase();
-                            bestKit = kName;
+            const parsePlayersData = (playersData) => {
+                if (!playersData || typeof playersData !== 'object') {
+                    return [];
+                }
+                return Object.keys(playersData).reduce((acc, key) => {
+                    const p = playersData[key];
+                    if (!p) return acc;
+                    const uname = p.username || 'Unknown';
+                    if (isLikelyBot(uname)) return acc;
+                    const tiers = (p.tiers && typeof p.tiers === 'object') ? p.tiers : {};
+                    let computedPts = Number(p.tierPoints) || 0;
+                    let bestTier = p.highestTier || '';
+                    let bestKit = p.highestTierKit || '';
+                    if (computedPts === 0 && Object.keys(tiers).length > 0) {
+                        let bestOrder = 0;
+                        for (const [kName, tObj] of Object.entries(tiers)) {
+                            const m = tObj && getTierMeta(tObj.tier);
+                            if (!m) continue;
+                            computedPts += Number(tObj.points) || m.points;
+                            if (m.order > bestOrder) {
+                                bestOrder = m.order;
+                                bestTier = String(tObj.tier).toUpperCase();
+                                bestKit = kName;
+                            }
                         }
                     }
-                }
-                acc.push({
-                    uuid: key,
-                    username: uname,
-                    tierPoints: computedPts,
-                    highestTier: bestTier,
-                    highestTierKit: bestKit,
-                    combatTitle: p.combatTitle || '',
-                    tiers: tiers,
-                    wins: Number(p.wins) || 0,
-                    losses: Number(p.losses) || 0,
-                    kills: Number(p.kills) || 0,
-                    shortId: p.shortId || ''
-                });
-                return acc;
-            }, []);
+                    acc.push({
+                        uuid: key,
+                        username: uname,
+                        tierPoints: computedPts,
+                        highestTier: bestTier,
+                        highestTierKit: bestKit,
+                        combatTitle: p.combatTitle || '',
+                        tiers: tiers,
+                        wins: Number(p.wins) || 0,
+                        losses: Number(p.losses) || 0,
+                        kills: Number(p.kills) || 0,
+                        shortId: p.shortId || ''
+                    });
+                    return acc;
+                }, []);
+            };
 
-            updateLeaderboardDisplay();
+            const fetchAndRefreshLeaderboard = async (isInitial) => {
+                try {
+                    const playersRes = await fetch(playersUrl, { cache: 'no-store' });
+                    if (!playersRes.ok) {
+                        if (isInitial) {
+                            showLeaderboardError('Firebaseからのデータ取得に失敗しました。');
+                        }
+                        return;
+                    }
+                    const playersData = await playersRes.json();
+                    allPlayers = parsePlayersData(playersData);
+                    if (allPlayers.length === 0) {
+                        showLeaderboardError('ランキングデータがありません。サーバーでプレイヤーがプレイすると自動更新されます。');
+                    } else {
+                        updateLeaderboardDisplay();
+                    }
+                } catch (err) {
+                    if (isInitial) {
+                        throw err;
+                    }
+                }
+            };
+
+            await fetchAndRefreshLeaderboard(true);
 
             if (leaderboardSearchInput) {
                 leaderboardSearchInput.addEventListener('input', debounce(updateLeaderboardDisplay, 150));
@@ -682,9 +698,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (span) currentKitTitle.innerText = span.innerText;
                     }
 
-                    updateLeaderboardDisplay();
+                    if (allPlayers.length === 0) {
+                        showLeaderboardError('ランキングデータがありません。サーバーでプレイヤーがプレイすると自動更新されます。');
+                    } else {
+                        updateLeaderboardDisplay();
+                    }
                 });
             });
+
+            // Periodically re-sync with Firebase (every 15s while visible) so matches & deletions reflect automatically
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    fetchAndRefreshLeaderboard(false);
+                }
+            }, 15000);
         } catch (error) {
             console.error('Leaderboard error:', error);
             showLeaderboardError('データの接続エラーが発生しました。');
