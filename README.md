@@ -1,6 +1,6 @@
-# MOTI JPN GG - Minecraft Server Website
+# MOTII.NET - Minecraft Server Website
 
-マインクラフトサーバー `moti.jpn.gg` のためのプレミアムなWebサイトテンプレートです。
+マインクラフトサーバー `motii.net` のためのプレミアムなWebサイトテンプレートです。
 GitHub Pages を利用して**完全無料**で公開することができます。
 
 ## 構成ファイル
@@ -39,4 +39,4 @@ GitHub Pages を利用して**完全無料**で公開することができます
 
 ## 🎨 カスタマイズについて
 * Discordの招待リンクや、GitHubリポジトリを変更したい場合は `index.html` 内の `https://discord.gg/your-invite` や `https://github.com/your-repo` などの箇所をお好みのリンクに書き換えてください。
-* サーバーIPを変更したい場合は `app.js` 内の `const SERVER_IP = 'moti.jpn.gg';` を書き換えてください。
+* サーバーIPを変更したい場合は `app.js` 内の `const SERVER_IP = 'motii.net';` を書き換えてください。

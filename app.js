@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MOTI JPN GG Premium JavaScript Code (Mobile-Optimized)
+   MOTII.NET Premium JavaScript Code (Mobile-Optimized)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnLoadMore = document.getElementById('btn-load-more');
     const isLeaderboardPage = Boolean(leaderboardBody);
 
-    const SERVER_IP = 'moti.jpn.gg';
+    const SERVER_IP = 'motii.net';
 
     // 1 & 2. Passive, rAF-throttled Sticky Header + Active Section Highlighting
     const trackedSections = isLeaderboardPage
