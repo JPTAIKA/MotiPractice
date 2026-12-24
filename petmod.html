@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTII.NET | ペット専用MOD ダウンロード</title>
+    <meta name="description" content="Moti Practice のペットを見るための専用MOD（Minecraft 1.21.11 / Fabric）のダウンロードページです。">
+    <link rel="canonical" href="https://motii.net/petmod">
+    <script>
+        if (location.pathname === '/petmod.html') {
+            history.replaceState(null, '', '/petmod' + location.search + location.hash);
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon (Tab Icon) -->
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sakura Falling Background effect container -->
+    <div class="sakura-container" id="sakura-container"></div>
+
+    <!-- Background Glows (Sakura Soft Pink & Cyan) -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Navigation Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo" id="nav-logo">
+                <img src="assets/logo.png" alt="Mochi Logo" class="logo-img">
+                <span class="logo-moti">MOTII</span><span class="logo-gg">.NET</span>
+            </a>
+            
+            <nav class="nav-menu" id="nav-menu">
+                <a href="/#features" class="nav-link" id="link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
+                <a href="/leaderboard" class="nav-link" id="link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
+                <a href="/#cosmetics" class="nav-link" id="link-cosmetics"><i class="fa-solid fa-wand-magic-sparkles"></i> 演出効果</a>
+                <a href="/#rules" class="nav-link" id="link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
+                <a href="/#join" class="nav-link" id="link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
+                <a href="/#status" class="nav-link" id="link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
+            </nav>
+            
+            <div class="nav-cta">
+                <a href="https://discord.gg/T3nsMNWyzA" target="_blank" rel="noopener noreferrer" class="btn btn-discord-nav" id="btn-discord-nav">
+                    <i class="fa-brands fa-discord"></i> Discordに参加 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem; margin-left: 0.2rem; opacity: 0.85;"></i>
+                </a>
+            </div>
+            
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-drawer" id="mobile-drawer">
+        <button class="mobile-drawer-close" id="mobile-drawer-close"><i class="fa-solid fa-xmark"></i></button>
+        <div class="drawer-links">
+            <a href="/#home" class="drawer-link" id="drawer-link-home"><i class="fa-solid fa-house"></i> ホーム</a>
+            <a href="/#features" class="drawer-link" id="drawer-link-features"><i class="fa-solid fa-gamepad"></i> 特徴</a>
+            <a href="/leaderboard" class="drawer-link" id="drawer-link-leaderboard"><i class="fa-solid fa-ranking-star"></i> ランキング</a>
+            <a href="/#cosmetics" class="drawer-link" id="drawer-link-cosmetics"><i class="fa-solid fa-skull"></i> キル効果</a>
+            <a href="/#victorydances" class="drawer-link" id="drawer-link-victorydances"><i class="fa-solid fa-trophy"></i> ビクトリーダンス</a>
+            <a href="/#rules" class="drawer-link" id="drawer-link-rules"><i class="fa-solid fa-gavel"></i> ルール</a>
+            <a href="/#join" class="drawer-link" id="drawer-link-join"><i class="fa-solid fa-right-to-bracket"></i> 参加方法</a>
+            <a href="/#status" class="drawer-link" id="drawer-link-status"><i class="fa-solid fa-signal"></i> サーバー状況</a>
+            <a href="https://discord.gg/T3nsMNWyzA" target="_blank" rel="noopener noreferrer" class="btn btn-discord-nav" style="margin-top: 1.5rem; width: 100%; justify-content: center;">
+                <i class="fa-brands fa-discord"></i> Discordに参加
+            </a>
+            <button class="btn btn-copy-ip" id="btn-copy-ip-drawer" style="margin-top: 0.75rem; width: 100%;">
+                <i class="fa-solid fa-copy"></i> IPをコピー
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main style="padding-top: 100px; min-height: calc(100vh - 300px);">
+        <section class="section">
+            <h2 class="section-title">PET MOD <span class="accent-line"></span></h2>
+            <p class="section-subtitle">Moti Practice のペットを見るための専用MOD（Minecraft 1.21.11 / Fabric）</p>
+
+            <div class="petmod-download">
+                <p id="petmod-state">下のボタンからダウンロードしてください。</p>
+                <a class="btn btn-copy-hero" id="petmod-link" href="download/MotiPetsMod-1.1.0.jar" download>
+                    <i class="fa-solid fa-download"></i> 専用MODをダウンロード
+                </a>
+                <p class="petmod-note">MotiPetsMod-1.1.0.jar（約0.3MB）</p>
+            </div>
+
+            <div class="join-steps-container">
+                <div class="join-step-card">
+                    <div class="step-badge">1</div>
+                    <div class="step-icon"><i class="fa-solid fa-download"></i></div>
+                    <h3>保存する</h3>
+                    <p>自動でダウンロードが始まります。ブラウザが保存するか聞いてきたら「保存」を選んでください。</p>
+                </div>
+                <div class="join-step-card">
+                    <div class="step-badge">2</div>
+                    <div class="step-icon"><i class="fa-solid fa-arrow-pointer"></i></div>
+                    <h3>ダブルクリックで開く</h3>
+                    <p>インストール画面が開きます。使っているクライアントとバージョンを選んで「インストール」を押してください。</p>
+                </div>
+                <div class="join-step-card">
+                    <div class="step-badge">3</div>
+                    <div class="step-icon"><i class="fa-solid fa-rotate-right"></i></div>
+                    <h3>マイクラを起動し直す</h3>
+                    <p>1.21.11 の Fabric で起動して motii.net に入れば、ペットが見えるようになります。</p>
+                </div>
+            </div>
+
+            <div class="petmod-manual">
+                <h3>ダブルクリックしても開かないとき</h3>
+                <p>パソコンに Java が入っていないと、インストール画面は開きません。その場合は、ダウンロードしたファイルをそのまま入れてください。ほかのMODは必要ありません。</p>
+                <ul>
+                    <li><strong>Modrinth App</strong>：1.21.11（Fabric）のプロファイルを開き、「フォルダを開く」から <code>mods</code> フォルダに入れる</li>
+                    <li><strong>Lunar Client</strong>：1.21.11 の Fabric を選び、「Mods」の画面からフォルダを開いて入れる</li>
+                    <li><strong>CurseForge / Prism Launcher</strong>：1.21.11（Fabric）のプロファイルの <code>mods</code> フォルダに入れる</li>
+                    <li><strong>公式ランチャー</strong>：<a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Fabric</a> の 1.21.11 用を入れてから、<code>%APPDATA%\.minecraft\mods</code> に入れる</li>
+                </ul>
+                <p lang="en"><strong>English:</strong> save the file, double-click it, choose your client and version, then restart Minecraft. If it does not open, put the file into the <code>mods</code> folder of a Fabric 1.21.11 profile.</p>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .petmod-download { text-align: center; margin: 1rem 0 3rem; }
+        .petmod-download #petmod-state { margin-bottom: 1rem; font-weight: 600; }
+        #petmod-link { display: inline-flex; width: auto; padding-left: 2rem; padding-right: 2rem; text-decoration: none; }
+        .petmod-note { margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
+        .petmod-manual { max-width: 860px; margin: 3rem auto 0; padding: 1.75rem 2rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: var(--shadow-small); color: var(--text-secondary); line-height: 1.8; }
+        .petmod-manual h3 { color: var(--text-primary); margin-bottom: 0.5rem; }
+        .petmod-manual ul { margin: 0.75rem 0 1rem 1.25rem; }
+        .petmod-manual a { color: var(--accent-color); }
+        .petmod-manual code { overflow-wrap: anywhere; }
+    </style>
+    <script>
+        // Starts the download by itself, but only once per visit, not again on every reload.
+        window.addEventListener('load', () => {
+            if (sessionStorage.getItem('petmod')) return;
+            sessionStorage.setItem('petmod', '1');
+            document.getElementById('petmod-state').textContent = 'ダウンロードを始めました。始まらないときは、下のボタンを押してください。';
+            document.getElementById('petmod-link').click();
+        });
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo-row">
+                    <img src="assets/logo.png" alt="Mochi Logo" class="footer-logo-img">
+                    <h3>MOTII.NET</h3>
+                </div>
+                <p>マインクラフト最高のPvP練習体験をあなたに。</p>
+            </div>
+            <div class="footer-links">
+                <h4>リンク</h4>
+                <a href="/#home">ホーム</a>
+                <a href="/#features">特徴</a>
+                <a href="/leaderboard">ランキング</a>
+                <a href="/#cosmetics">キル効果</a>
+                <a href="/#victorydances">ビクトリーダンス</a>
+                <a href="/#rules">ルール</a>
+                <a href="/#join">参加方法</a>
+                <a href="/#status">ステータス</a>
+            </div>
+            <div class="footer-social">
+                <h4>コミュニティ</h4>
+                <a href="https://discord.gg/T3nsMNWyzA" target="_blank" rel="noopener noreferrer" aria-label="Join Discord"><i class="fa-brands fa-discord"></i> Discord</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MOTII.NET. All Rights Reserved. Not affiliated with Mojang Studios.</p>
+        </div>
+    </footer>
+
+    <!-- JS Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
