@@ -1872,3 +1872,183 @@ body {
         font-size: 0.92rem;
     }
 }
+
+/* ==========================================================================
+   Dynamic Theme Overrides & Live Admin Site Controls (Sakura / Dark Winter)
+   ========================================================================== */
+.sakura-petal-live {
+    background-color: #ffb7c5;
+    border-radius: 150% 0 150% 150%;
+    box-shadow: 0 0 6px rgba(255, 96, 127, 0.25);
+}
+
+[data-theme="sakura"] {
+    --bg-color: #fafbfc;
+    --bg-primary: #f4f6f9;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --card-border: rgba(255, 120, 147, 0.16);
+    --border-color: rgba(255, 120, 147, 0.14);
+    --text-primary: #1e2530;
+    --text-secondary: #5a6678;
+    --text-muted: #8a95a5;
+    --accent-color: #ff607f;
+    --accent-deep: #ff4268;
+    --accent-glow: rgba(255, 96, 127, 0.25);
+    --secondary-color: #00b4cc;
+    --secondary-glow: rgba(0, 180, 204, 0.25);
+}
+
+[data-theme="sakura"] .bg-glow-1 {
+    background: radial-gradient(circle, rgba(255, 96, 127, 0.16) 0%, rgba(255, 96, 127, 0.06) 40%, transparent 70%);
+}
+[data-theme="sakura"] .bg-glow-2 {
+    background: radial-gradient(circle, rgba(0, 180, 204, 0.14) 0%, rgba(0, 180, 204, 0.05) 40%, transparent 70%);
+}
+[data-theme="sakura"] .hero-banner-overlay,
+[data-theme="sakura"] .banner-overlay {
+    background: linear-gradient(to bottom, rgba(250, 251, 252, 0.32) 0%, rgba(250, 251, 252, 0.85) 60%, #fafbfc 100%);
+}
+[data-theme="sakura"] .text-glow {
+    background: linear-gradient(135deg, #ff607f 20%, #00b4cc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+[data-theme="sakura"] .feature-card,
+[data-theme="sakura"] .join-step-card,
+[data-theme="sakura"] .rule-item,
+[data-theme="sakura"] .status-card-premium,
+[data-theme="sakura"] .leaderboard-card {
+    border-top-color: rgba(255, 120, 147, 0.22);
+}
+
+[data-theme="dark-winter"] {
+    --bg-color: #071222;
+    --bg-primary: #0d1d34;
+    --card-bg: rgba(15, 31, 56, 0.9);
+    --card-border: rgba(56, 189, 248, 0.22);
+    --border-color: rgba(56, 189, 248, 0.18);
+    --text-primary: #eaf4ff;
+    --text-secondary: #9bb5d1;
+    --text-muted: #6e89a8;
+    --accent-color: #38bdf8;
+    --accent-deep: #0284c7;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --secondary-color: #818cf8;
+    --secondary-glow: rgba(129, 140, 248, 0.3);
+}
+[data-theme="dark-winter"] .header {
+    background-color: rgba(7, 18, 34, 0.84);
+    border-bottom-color: rgba(56, 189, 248, 0.22);
+}
+[data-theme="dark-winter"] .header.scrolled {
+    background-color: rgba(7, 18, 34, 0.96);
+}
+[data-theme="dark-winter"] .mobile-drawer {
+    background-color: rgba(10, 22, 40, 0.98);
+}
+[data-theme="dark-winter"] .hero-banner-overlay,
+[data-theme="dark-winter"] .banner-overlay {
+    background: linear-gradient(to bottom, rgba(7, 18, 34, 0.45) 0%, rgba(7, 18, 34, 0.86) 62%, #071222 100%);
+}
+[data-theme="dark-winter"] .hero-icon-container,
+[data-theme="dark-winter"] .copy-ip-container,
+[data-theme="dark-winter"] .status-indicator-large {
+    background: rgba(15, 31, 56, 0.88);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+[data-theme="dark-winter"] .footer {
+    background: linear-gradient(180deg, #0a182c 0%, #06101e 100%);
+}
+[data-theme="dark-winter"] .footer-bottom p {
+    color: rgba(234, 244, 255, 0.45);
+}
+[data-theme="dark-winter"] .snow-toggle-btn {
+    background: rgba(15, 31, 56, 0.88);
+    color: #38bdf8;
+}
+[data-theme="dark-winter"] .feature-card,
+[data-theme="dark-winter"] .join-step-card,
+[data-theme="dark-winter"] .rule-item,
+[data-theme="dark-winter"] .status-card-premium,
+[data-theme="dark-winter"] .leaderboard-card {
+    border-top-color: rgba(56, 189, 248, 0.45);
+}
+[data-theme="dark-winter"] .leaderboard-search input {
+    background: rgba(7, 18, 34, 0.72);
+    color: #eaf4ff;
+}
+[data-theme="dark-winter"] .player-tier-pts {
+    color: #a5b4fc;
+}
+
+/* Live Announcement Banner */
+.site-announcement-bar {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 95;
+    max-width: min(92vw, 760px);
+    padding: 0.6rem 1.15rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(15, 32, 54, 0.22);
+    backdrop-filter: blur(10px);
+}
+.site-announcement-bar.style-winter { background: linear-gradient(135deg, rgba(14, 165, 233, 0.94), rgba(2, 132, 199, 0.94)); }
+.site-announcement-bar.style-info { background: linear-gradient(135deg, rgba(37, 99, 235, 0.94), rgba(59, 130, 246, 0.94)); }
+.site-announcement-bar.style-event { background: linear-gradient(135deg, rgba(99, 102, 241, 0.94), rgba(168, 85, 247, 0.94)); }
+.site-announcement-bar.style-warning { background: linear-gradient(135deg, rgba(217, 119, 6, 0.95), rgba(234, 88, 12, 0.95)); }
+.site-announcement-close {
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Live Maintenance Overlay */
+.site-maintenance-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(7, 18, 34, 0.84);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+.site-maintenance-card {
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    background: rgba(15, 31, 56, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 22px;
+    padding: 2.2rem 1.8rem;
+    color: #eaf4ff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.site-maintenance-card h2 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    margin-bottom: 0.85rem;
+    color: #38bdf8;
+}
+.site-maintenance-card p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}

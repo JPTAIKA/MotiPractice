@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTII.NET | 管理者ダッシュボード</title>
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <link rel="icon" href="../assets/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+    <!-- Login View -->
+    <div id="login-view" class="login-shell">
+        <div class="login-bg-orb orb-1"></div>
+        <div class="login-bg-orb orb-2"></div>
+        <div class="login-card">
+            <div class="login-brand">
+                <img src="../assets/logo.png" alt="MOTII Logo" class="login-logo">
+                <div>
+                    <h1>MOTII<span>.ADMIN</span></h1>
+                    <p>VPS &amp; Firebase 統合管理コンソール</p>
+                </div>
+            </div>
+
+            <div class="api-health-row" id="login-api-status">
+                <span class="dot dot-pending"></span>
+                <span>API 接続確認中...</span>
+            </div>
+
+            <form id="login-form" autocomplete="on">
+                <div class="field">
+                    <label for="login-username">管理者 ID</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <input id="login-username" name="username" type="text" autocomplete="username" placeholder="admin" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="login-password">パスワード</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
+                    </div>
+                </div>
+                <div class="field hidden" id="login-totp-group">
+                    <label for="login-totp">2段階認証コード（6桁）</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-key"></i>
+                        <input id="login-totp" name="totp" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+                    </div>
+                </div>
+                <div id="login-error" class="alert alert-error hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i> ログイン
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <a href="/"><i class="fa-solid fa-arrow-left"></i> 公式サイトへ戻る</a>
+                <span>Protected by HTTPS + scrypt</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="dashboard-view" class="app-shell hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <img src="../assets/logo.png" alt="MOTII" class="sidebar-logo">
+                    <div>
+                        <div class="brand-title">MOTII<span>.ADMIN</span></div>
+                        <div class="brand-sub" id="sidebar-mc-pill">確認中...</div>
+                    </div>
+                </div>
+                <button type="button" class="icon-btn mobile-only" id="sidebar-close-btn" aria-label="閉じる">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button type="button" class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-gauge-high"></i><span>概要・監視</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="console">
+                    <i class="fa-solid fa-terminal"></i><span>コンソール・電源</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="players">
+                    <i class="fa-solid fa-users-gear"></i><span>プレイヤー・Firebase</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="site">
+                    <i class="fa-solid fa-snowflake"></i><span>公式サイト管理</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="security">
+                    <i class="fa-solid fa-shield-halved"></i><span>セキュリティ・監査</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="admin-user-chip">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <div>
+                        <div id="admin-username-label">admin</div>
+                        <small id="admin-2fa-label">2FA: OFF</small>
+                    </div>
+                </div>
+                <div class="sidebar-actions">
+                    <a href="/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><i class="fa-solid fa-globe"></i> サイト</a>
+                    <button type="button" class="btn btn-danger-soft btn-sm" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> 終了</button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="icon-btn mobile-only" id="sidebar-open-btn" aria-label="メニュー">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 id="topbar-title">概要・監視</h2>
+                </div>
+                <div class="topbar-right">
+                    <span class="topbar-time" id="topbar-server-time">--</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="global-refresh-btn">
+                        <i class="fa-solid fa-rotate"></i> 更新
+                    </button>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- TAB: OVERVIEW -->
+                <section id="tab-overview" class="tab-panel active">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>マイクラサーバー</span><i class="fa-solid fa-cube kpi-icon sky"></i></div>
+                            <div class="kpi-val" id="ov-mc-status">--</div>
+                            <div class="kpi-sub" id="ov-mc-sub">オンライン: -- / --</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>VPS CPU 使用率</span><i class="fa-solid fa-microchip kpi-icon indigo"></i></div>
+                            <div class="kpi-val" id="ov-cpu">--%</div>
+                            <div class="progress-bar"><div class="progress-fill" id="ov-cpu-bar"></div></div>
+                            <div class="kpi-sub" id="ov-cpu-sub">Load: --</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>VPS メモリ</span><i class="fa-solid fa-memory kpi-icon emerald"></i></div>
+                            <div class="kpi-val" id="ov-mem">--%</div>
+                            <div class="progress-bar"><div class="progress-fill emerald" id="ov-mem-bar"></div></div>
+                            <div class="kpi-sub" id="ov-mem-sub">Java RSS: -- MB</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>VPS ディスク</span><i class="fa-solid fa-hard-drive kpi-icon amber"></i></div>
+                            <div class="kpi-val" id="ov-disk">--%</div>
+                            <div class="progress-bar"><div class="progress-fill amber" id="ov-disk-bar"></div></div>
+                            <div class="kpi-sub" id="ov-disk-sub">-- / -- GB</div>
+                        </div>
+                    </div>
+
+                    <div class="two-col-grid">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-bolt"></i> クイック操作・稼働詳細</h3>
+                                <span class="badge" id="ov-power-badge">待機中</span>
+                            </div>
+                            <div class="power-btn-row">
+                                <button type="button" class="btn btn-success" data-power="start"><i class="fa-solid fa-play"></i> 起動</button>
+                                <button type="button" class="btn btn-warning" data-power="restart"><i class="fa-solid fa-rotate-right"></i> 再起動</button>
+                                <button type="button" class="btn btn-danger" data-power="stop"><i class="fa-solid fa-stop"></i> 停止</button>
+                            </div>
+                            <div class="kv-list">
+                                <div class="kv-row"><span>systemd 状態</span><strong id="ov-systemd">--</strong></div>
+                                <div class="kv-row"><span>Java PID / 応答速度</span><strong id="ov-pid-ping">--</strong></div>
+                                <div class="kv-row"><span>VPS 連続稼働時間</span><strong id="ov-uptime">--</strong></div>
+                                <div class="kv-row"><span>Firebase 接続</span><strong id="ov-fb-status">--</strong></div>
+                                <div class="kv-row"><span>登録プレイヤー (ローカル / FB)</span><strong id="ov-player-counts">--</strong></div>
+                                <div class="kv-row"><span>BAN / OP 人数</span><strong id="ov-mod-counts">--</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-users"></i> 現在のオンラインプレイヤー</h3>
+                                <span class="badge" id="ov-online-badge">0人</span>
+                            </div>
+                            <div id="ov-online-list" class="online-player-list">
+                                <div class="empty-note">現在オンラインのプレイヤーはいません。</div>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-palette"></i> 現在の公式サイト設定</h3>
+                                <button type="button" class="btn btn-ghost btn-xs" data-goto-tab="site">設定へ</button>
+                            </div>
+                            <div class="kv-list">
+                                <div class="kv-row"><span>テーマ</span><strong id="ov-site-theme">--</strong></div>
+                                <div class="kv-row"><span>雪エフェクト</span><strong id="ov-site-snow">--</strong></div>
+                                <div class="kv-row"><span>お知らせバナー</span><strong id="ov-site-ann">--</strong></div>
+                                <div class="kv-row"><span>メンテナンス表示</span><strong id="ov-site-maint">--</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: CONSOLE -->
+                <section id="tab-console" class="tab-panel">
+                    <div class="panel">
+                        <div class="panel-head wrap">
+                            <h3><i class="fa-solid fa-terminal"></i> ライブコンソール（latest.log）</h3>
+                            <div class="toolbar">
+                                <input type="text" id="console-filter" class="input-sm" placeholder="ログ絞り込み...">
+                                <label class="check-inline"><input type="checkbox" id="console-autoscroll" checked> 自動スクロール</label>
+                                <label class="check-inline"><input type="checkbox" id="console-autorefresh" checked> 自動更新(3秒)</label>
+                                <button type="button" class="btn btn-ghost btn-sm" id="console-refresh-btn"><i class="fa-solid fa-rotate"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="console-screen" id="console-output">読み込み中...</div>
+
+                        <form id="console-cmd-form" class="console-input-row">
+                            <span class="prompt-mark">&gt;</span>
+                            <input type="text" id="console-cmd-input" placeholder="サーバーコマンドを入力（例: list, tps, say お知らせ, save-all）" autocomplete="off">
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> 送信</button>
+                        </form>
+
+                        <div class="quick-cmds">
+                            <span>クイック送信:</span>
+                            <button type="button" class="chip-btn" data-qcmd="list">list</button>
+                            <button type="button" class="chip-btn" data-qcmd="tps">tps</button>
+                            <button type="button" class="chip-btn" data-qcmd="save-all">save-all</button>
+                            <button type="button" class="chip-btn" data-qcmd="gc">gc</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: PLAYERS & FIREBASE -->
+                <section id="tab-players" class="tab-panel">
+                    <div class="panel">
+                        <div class="panel-head wrap">
+                            <h3><i class="fa-solid fa-users-gear"></i> プレイヤー &amp; Firebase 統合管理</h3>
+                            <div class="toolbar">
+                                <input type="text" id="players-search" class="input-sm" placeholder="名前 / #ID / UUID で検索...">
+                                <button type="button" class="btn btn-ghost btn-sm" id="players-refresh-btn"><i class="fa-solid fa-rotate"></i> 再同期</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>プレイヤー</th>
+                                        <th>#ID</th>
+                                        <th>Tier Pt / 最高</th>
+                                        <th>勝 / 敗 / キル</th>
+                                        <th>同期状態</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="players-tbody">
+                                    <tr><td colspan="6" class="empty-cell">読み込み中...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="two-col-grid">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-gavel"></i> BAN / OP 一覧</h3>
+                                <button type="button" class="btn btn-ghost btn-xs" id="mod-refresh-btn">更新</button>
+                            </div>
+                            <h4 class="subhead">BAN 中プレイヤー</h4>
+                            <div id="mod-banned-list" class="mini-list">読み込み中...</div>
+                            <h4 class="subhead">OP 権限一覧</h4>
+                            <div id="mod-ops-list" class="mini-list">読み込み中...</div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-clock-rotate-left"></i> 最近のマッチログ</h3>
+                            </div>
+                            <div id="mod-matchlogs-list" class="mini-list">読み込み中...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: SITE CONFIG -->
+                <section id="tab-site" class="tab-panel">
+                    <form id="site-config-form" class="panel">
+                        <div class="panel-head wrap">
+                            <h3><i class="fa-solid fa-snowflake"></i> 公式サイト リアルタイム制御（Firebase＋VPS連携）</h3>
+                            <span class="muted-note" id="site-updated-meta">最終更新: --</span>
+                        </div>
+
+                        <div class="form-section">
+                            <h4>サイトテーマ</h4>
+                            <div class="theme-cards">
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="snow" checked>
+                                    <div class="theme-card-ui snow-preview">
+                                        <i class="fa-regular fa-snowflake"></i>
+                                        <strong>雪仕様（ライト）</strong>
+                                        <small>白×アイスブルー</small>
+                                    </div>
+                                </label>
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="dark-winter">
+                                    <div class="theme-card-ui dark-winter-preview">
+                                        <i class="fa-solid fa-moon"></i>
+                                        <strong>雪夜（ダーク）</strong>
+                                        <small>濃紺×氷光グラデ</small>
+                                    </div>
+                                </label>
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="sakura">
+                                    <div class="theme-card-ui sakura-preview">
+                                        <i class="fa-solid fa-spa"></i>
+                                        <strong>桜仕様（通常）</strong>
+                                        <small>白×桜ピンク</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-section two-col-form">
+                            <div class="field">
+                                <label class="switch-row">
+                                    <input type="checkbox" id="site-snow-enabled" checked>
+                                    <span>降雪 / 桜吹雪エフェクトを表示する</span>
+                                </label>
+                            </div>
+                            <div class="field">
+                                <label for="site-snow-intensity">エフェクトの量</label>
+                                <select id="site-snow-intensity">
+                                    <option value="light">控えめ</option>
+                                    <option value="normal" selected>標準</option>
+                                    <option value="heavy">多め（大雪）</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4>お知らせバナー（サイト上部表示）</h4>
+                            <label class="switch-row">
+                                <input type="checkbox" id="site-ann-enabled">
+                                <span>公式サイトにお知らせバナーを表示する</span>
+                            </label>
+                            <div class="two-col-form" style="margin-top:0.8rem;">
+                                <div class="field">
+                                    <label for="site-ann-style">バナー種類</label>
+                                    <select id="site-ann-style">
+                                        <option value="winter">冬・季節案内（アイスブルー）</option>
+                                        <option value="info">通常お知らせ（ブルー）</option>
+                                        <option value="event">イベント告知（パープル）</option>
+                                        <option value="warning">重要・注意（アンバー）</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="site-ann-text">表示テキスト（最大240文字）</label>
+                                    <input type="text" id="site-ann-text" maxlength="240" placeholder="例: 冬シーズンイベント開催中！週末はランクポイント2倍！">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4>メンテナンス表示（公開ページのみ表示・管理画面は常に操作可）</h4>
+                            <label class="switch-row">
+                                <input type="checkbox" id="site-maint-enabled">
+                                <span>公式サイトをメンテナンス表示に切り替える</span>
+                            </label>
+                            <div class="two-col-form" style="margin-top:0.8rem;">
+                                <div class="field">
+                                    <label for="site-maint-title">見出し</label>
+                                    <input type="text" id="site-maint-title" maxlength="80" placeholder="メンテナンス中">
+                                </div>
+                                <div class="field">
+                                    <label for="site-maint-message">説明文</label>
+                                    <input type="text" id="site-maint-message" maxlength="300" placeholder="現在サーバーの調整作業を行っています。再開までしばらくお待ちください。">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="site-save-btn">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> 保存して公式サイトへ即時反映
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- TAB: SECURITY & AUDIT -->
+                <section id="tab-security" class="tab-panel">
+                    <div class="two-col-grid">
+                        <form id="cred-form" class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-user-lock"></i> 管理者 ID・パスワード変更</h3>
+                            </div>
+                            <p class="muted-note">後からいつでも管理者IDとパスワードを変更できます。変更すると過去のログインセッションはすべて自動失効します。</p>
+                            <div class="field">
+                                <label for="cred-current-pw">現在のパスワード（必須）</label>
+                                <input type="password" id="cred-current-pw" required>
+                            </div>
+                            <div class="field">
+                                <label for="cred-new-user">新しい管理者 ID</label>
+                                <input type="text" id="cred-new-user" required pattern="[A-Za-z0-9_\-\.]{3,32}">
+                            </div>
+                            <div class="field">
+                                <label for="cred-new-pw">新しいパスワード（変更する場合のみ・10文字以上）</label>
+                                <input type="password" id="cred-new-pw" minlength="10" placeholder="空欄ならパスワード維持">
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> 認証情報を更新</button>
+                        </form>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-mobile-screen-button"></i> 2段階認証（TOTP）</h3>
+                                <span class="badge" id="sec-totp-badge">OFF</span>
+                            </div>
+                            <p class="muted-note">Google Authenticator / Authy などの認証アプリで6桁コード保護を追加できます。</p>
+                            <div id="totp-off-area">
+                                <button type="button" class="btn btn-primary" id="totp-setup-btn">
+                                    <i class="fa-solid fa-qrcode"></i> 2段階認証をセットアップ
+                                </button>
+                                <div id="totp-setup-box" class="totp-box hidden">
+                                    <p>認証アプリで以下のシークレットキーを手動登録し、表示された6桁コードを入力してください。</p>
+                                    <div class="secret-code" id="totp-secret-display"></div>
+                                    <div class="inline-form">
+                                        <input type="text" id="totp-verify-code" inputmode="numeric" maxlength="6" placeholder="6桁コード">
+                                        <button type="button" class="btn btn-success" id="totp-enable-btn">有効化</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="totp-on-area" class="hidden">
+                                <div class="inline-form">
+                                    <input type="password" id="totp-disable-pw" placeholder="現在のパスワード">
+                                    <button type="button" class="btn btn-danger" id="totp-disable-btn">2FAを解除</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> 管理者 監査ログ</h3>
+                            <button type="button" class="btn btn-ghost btn-sm" id="audit-refresh-btn"><i class="fa-solid fa-rotate"></i> 更新</button>
+                        </div>
+                        <div class="console-screen compact" id="audit-output">読み込み中...</div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Player Detail Modal -->
+    <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" id="player-modal-backdrop"></div>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="modal-player-title">プレイヤー詳細</h3>
+                <button type="button" class="icon-btn" id="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-actions-bar" id="modal-actions-bar"></div>
+                <div class="two-col-grid">
+                    <div>
+                        <h4 class="subhead">Firebase データ (JSON)</h4>
+                        <pre class="code-box" id="modal-fb-json">{}</pre>
+                    </div>
+                    <div>
+                        <h4 class="subhead">VPS ローカル userdata (YAML)</h4>
+                        <pre class="code-box" id="modal-local-yml"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="admin-toast" class="admin-toast"></div>
+
+    <script src="admin.js?v=1"></script>
+</body>
+</html>

@@ -219,99 +219,213 @@ document.addEventListener('DOMContentLoaded', () => {
         setInterval(updateServerStatus, 60000);
     }
 
-    // 6. Lightweight Fixed-Pool Winter Snowfall Effect (multi-depth GPU-composited, zero DOM churn)
+    // 6. Lightweight Fixed-Pool Seasonal Effect (Snow / Sakura) + Live Admin Site Config Bridge
     const snowContainer = document.getElementById('snow-container');
-    if (snowContainer && !prefersReducedMotion) {
-        const SNOW_PREF_KEY = 'motii_snow_enabled';
-        let snowEnabled = true;
-        try {
-            if (localStorage.getItem(SNOW_PREF_KEY) === '0') {
-                snowEnabled = false;
-            }
-        } catch (_) {}
+    const SNOW_PREF_KEY = 'motii_snow_enabled';
+    let userSnowPref = null;
+    try {
+        const rawPref = localStorage.getItem(SNOW_PREF_KEY);
+        if (rawPref === '0') userSnowPref = false;
+        else if (rawPref === '1') userSnowPref = true;
+    } catch (_) {}
 
+    let snowEnabled = userSnowPref !== null ? userSnowPref : true;
+    let currentSiteTheme = 'snow';
+    let currentSnowIntensity = 'normal';
+    let snowToggleBtn = null;
+
+    const getFlakeCount = (intensity) => {
         const mobile = isMobileViewport();
-        // Keep leaderboard buttery smooth on phones by skipping background snow on mobile leaderboard
-        const totalFlakes = isLeaderboardPage ? (mobile ? 0 : 22) : (mobile ? 18 : 52);
+        if (isLeaderboardPage) {
+            if (mobile) return 0;
+            return intensity === 'light' ? 12 : (intensity === 'heavy' ? 32 : 22);
+        }
+        if (mobile) {
+            return intensity === 'light' ? 10 : (intensity === 'heavy' ? 24 : 18);
+        }
+        return intensity === 'light' ? 26 : (intensity === 'heavy' ? 78 : 52);
+    };
 
-        const buildSnowflakes = () => {
-            if (snowContainer.childElementCount > 0 || totalFlakes <= 0) return;
-            const glyphs = ['❄', '❅', '❆', '✻'];
-            const frag = document.createDocumentFragment();
-            for (let i = 0; i < totalFlakes; i++) {
-                const flake = document.createElement('span');
-                const isCrystal = i % 3 === 0;
-                const layerRoll = Math.random();
-                const isNear = layerRoll > 0.72;
-                const isFar = layerRoll < 0.32;
+    const buildSeasonalParticles = (theme, intensity, forceRebuild = false) => {
+        if (!snowContainer || prefersReducedMotion) return;
+        const total = getFlakeCount(intensity);
+        if (total <= 0) {
+            snowContainer.innerHTML = '';
+            return;
+        }
+        if (!forceRebuild && snowContainer.childElementCount > 0) return;
+        snowContainer.innerHTML = '';
 
-                if (isCrystal) {
-                    flake.className = `snow-particle snow-crystal ${isNear ? 'snow-near' : (isFar ? 'snow-far' : 'snow-mid')}`;
-                    flake.textContent = glyphs[i % glyphs.length];
-                    const fontSize = isNear ? (13 + Math.random() * 6) : (isFar ? (8 + Math.random() * 3) : (10 + Math.random() * 4));
-                    flake.style.fontSize = `${fontSize.toFixed(1)}px`;
-                } else {
-                    flake.className = `snow-particle snow-dot ${isNear ? 'snow-near' : (isFar ? 'snow-far' : 'snow-mid')}`;
-                    const size = isNear ? (7 + Math.random() * 4) : (isFar ? (3 + Math.random() * 2.5) : (4.5 + Math.random() * 3));
-                    flake.style.width = `${size.toFixed(1)}px`;
-                    flake.style.height = `${size.toFixed(1)}px`;
-                }
+        const isSakura = theme === 'sakura';
+        const glyphs = ['❄', '❅', '❆', '✻'];
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < total; i++) {
+            const flake = document.createElement('span');
+            const layerRoll = Math.random();
+            const isNear = layerRoll > 0.72;
+            const isFar = layerRoll < 0.32;
+            const depthCls = isNear ? 'snow-near' : (isFar ? 'snow-far' : 'snow-mid');
 
-                const leftPct = Math.random() * 100;
-                const duration = isNear ? (7 + Math.random() * 4) : (isFar ? (14 + Math.random() * 7) : (10 + Math.random() * 5));
-                const negDelay = -(Math.random() * duration);
-                const swayDir = Math.random() < 0.5 ? -1 : 1;
-                const swayA = swayDir * (14 + Math.random() * 26);
-                const swayB = -swayA * (0.65 + Math.random() * 0.55);
-                const driftEnd = swayDir * (10 + Math.random() * 36);
-                const spinEnd = isCrystal ? (swayDir * (180 + Math.random() * 220)) : 0;
-
-                flake.style.left = `${leftPct.toFixed(2)}%`;
-                flake.style.animationDuration = `${duration.toFixed(2)}s`;
-                flake.style.animationDelay = `${negDelay.toFixed(2)}s`;
-                flake.style.setProperty('--sway-a', `${swayA.toFixed(1)}px`);
-                flake.style.setProperty('--sway-b', `${swayB.toFixed(1)}px`);
-                flake.style.setProperty('--drift-end', `${driftEnd.toFixed(1)}px`);
-                flake.style.setProperty('--spin-end', `${spinEnd.toFixed(0)}deg`);
-                frag.appendChild(flake);
+            if (isSakura) {
+                flake.className = `snow-particle sakura-petal-live ${depthCls}`;
+                const size = isNear ? (9 + Math.random() * 5) : (isFar ? (5 + Math.random() * 3) : (7 + Math.random() * 4));
+                flake.style.width = `${size.toFixed(1)}px`;
+                flake.style.height = `${size.toFixed(1)}px`;
+            } else if (i % 3 === 0) {
+                flake.className = `snow-particle snow-crystal ${depthCls}`;
+                flake.textContent = glyphs[i % glyphs.length];
+                const fontSize = isNear ? (13 + Math.random() * 6) : (isFar ? (8 + Math.random() * 3) : (10 + Math.random() * 4));
+                flake.style.fontSize = `${fontSize.toFixed(1)}px`;
+            } else {
+                flake.className = `snow-particle snow-dot ${depthCls}`;
+                const size = isNear ? (7 + Math.random() * 4) : (isFar ? (3 + Math.random() * 2.5) : (4.5 + Math.random() * 3));
+                flake.style.width = `${size.toFixed(1)}px`;
+                flake.style.height = `${size.toFixed(1)}px`;
             }
-            snowContainer.appendChild(frag);
-        };
 
-        const applySnowState = (enabled) => {
-            snowEnabled = enabled;
+            const leftPct = Math.random() * 100;
+            const duration = isNear ? (7 + Math.random() * 4) : (isFar ? (14 + Math.random() * 7) : (10 + Math.random() * 5));
+            const negDelay = -(Math.random() * duration);
+            const swayDir = Math.random() < 0.5 ? -1 : 1;
+            const swayA = swayDir * (14 + Math.random() * 26);
+            const swayB = -swayA * (0.65 + Math.random() * 0.55);
+            const driftEnd = swayDir * (10 + Math.random() * 36);
+            const spinEnd = (isSakura || i % 3 === 0) ? (swayDir * (180 + Math.random() * 220)) : 0;
+
+            flake.style.left = `${leftPct.toFixed(2)}%`;
+            flake.style.animationDuration = `${duration.toFixed(2)}s`;
+            flake.style.animationDelay = `${negDelay.toFixed(2)}s`;
+            flake.style.setProperty('--sway-a', `${swayA.toFixed(1)}px`);
+            flake.style.setProperty('--sway-b', `${swayB.toFixed(1)}px`);
+            flake.style.setProperty('--drift-end', `${driftEnd.toFixed(1)}px`);
+            flake.style.setProperty('--spin-end', `${spinEnd.toFixed(0)}deg`);
+            frag.appendChild(flake);
+        }
+        snowContainer.appendChild(frag);
+    };
+
+    const applySnowState = (enabled) => {
+        snowEnabled = enabled;
+        if (snowContainer) {
             if (enabled) {
-                buildSnowflakes();
+                buildSeasonalParticles(currentSiteTheme, currentSnowIntensity, false);
                 snowContainer.classList.remove('snow-paused');
             } else {
                 snowContainer.classList.add('snow-paused');
             }
-            if (snowToggleBtn) {
-                snowToggleBtn.classList.toggle('is-off', !enabled);
-                snowToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-                snowToggleBtn.title = enabled ? '雪エフェクトをOFFにする' : '雪エフェクトをONにする';
-            }
-        };
-
-        let snowToggleBtn = null;
-        if (totalFlakes > 0) {
-            snowToggleBtn = document.createElement('button');
-            snowToggleBtn.type = 'button';
-            snowToggleBtn.id = 'snow-toggle-btn';
-            snowToggleBtn.className = 'snow-toggle-btn';
-            snowToggleBtn.setAttribute('aria-label', '雪エフェクト切替');
-            snowToggleBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/><polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/><polyline points="4 9 7 12 4 15"/><polyline points="20 9 17 12 20 15"/></svg>';
-            snowToggleBtn.addEventListener('click', () => {
-                const next = !snowEnabled;
-                applySnowState(next);
-                try {
-                    localStorage.setItem(SNOW_PREF_KEY, next ? '1' : '0');
-                } catch (_) {}
-            });
-            document.body.appendChild(snowToggleBtn);
-            applySnowState(snowEnabled);
         }
+        if (snowToggleBtn) {
+            snowToggleBtn.classList.toggle('is-off', !enabled);
+            snowToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            snowToggleBtn.title = enabled ? 'エフェクトをOFFにする' : 'エフェクトをONにする';
+        }
+    };
+
+    if (snowContainer && !prefersReducedMotion && getFlakeCount(currentSnowIntensity) > 0) {
+        snowToggleBtn = document.createElement('button');
+        snowToggleBtn.type = 'button';
+        snowToggleBtn.id = 'snow-toggle-btn';
+        snowToggleBtn.className = 'snow-toggle-btn';
+        snowToggleBtn.setAttribute('aria-label', '季節エフェクト切替');
+        snowToggleBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/><polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/><polyline points="4 9 7 12 4 15"/><polyline points="20 9 17 12 20 15"/></svg>';
+        snowToggleBtn.addEventListener('click', () => {
+            const next = !snowEnabled;
+            userSnowPref = next;
+            applySnowState(next);
+            try {
+                localStorage.setItem(SNOW_PREF_KEY, next ? '1' : '0');
+            } catch (_) {}
+        });
+        document.body.appendChild(snowToggleBtn);
+        applySnowState(snowEnabled);
     }
+
+    // Apply live theme / announcement / maintenance settings managed via /motiadmin/
+    const applyLiveSiteConfig = (cfg) => {
+        if (!cfg || typeof cfg !== 'object') return;
+        const theme = ['snow', 'sakura', 'dark-winter'].includes(cfg.theme) ? cfg.theme : 'snow';
+        const intensity = ['light', 'normal', 'heavy'].includes(cfg.snow_intensity) ? cfg.snow_intensity : 'normal';
+        const themeChanged = theme !== currentSiteTheme;
+        const intensityChanged = intensity !== currentSnowIntensity;
+
+        currentSiteTheme = theme;
+        currentSnowIntensity = intensity;
+
+        if (theme === 'snow') {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        const adminSnowOn = cfg.snow_enabled !== false;
+        const effectiveSnowOn = userSnowPref !== null ? (adminSnowOn && userSnowPref) : adminSnowOn;
+        if (themeChanged || intensityChanged) {
+            buildSeasonalParticles(theme, intensity, true);
+        }
+        applySnowState(effectiveSnowOn);
+
+        // Announcement Banner
+        const existingBanner = document.getElementById('site-announcement-bar');
+        if (existingBanner) existingBanner.remove();
+        if (cfg.announcement_enabled && cfg.announcement_text && String(cfg.announcement_text).trim()) {
+            const dismissKey = `motii_ann_dismissed_${String(cfg.announcement_text).slice(0, 48)}`;
+            let dismissed = false;
+            try { dismissed = sessionStorage.getItem(dismissKey) === '1'; } catch (_) {}
+            if (!dismissed) {
+                const styleCls = ['winter', 'info', 'event', 'warning'].includes(cfg.announcement_style)
+                    ? cfg.announcement_style : 'winter';
+                const bar = document.createElement('div');
+                bar.id = 'site-announcement-bar';
+                bar.className = `site-announcement-bar style-${styleCls}`;
+                const msgSpan = document.createElement('span');
+                msgSpan.className = 'site-announcement-text';
+                msgSpan.textContent = String(cfg.announcement_text);
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'site-announcement-close';
+                closeBtn.setAttribute('aria-label', 'お知らせを閉じる');
+                closeBtn.textContent = '×';
+                closeBtn.addEventListener('click', () => {
+                    bar.remove();
+                    try { sessionStorage.setItem(dismissKey, '1'); } catch (_) {}
+                });
+                bar.appendChild(msgSpan);
+                bar.appendChild(closeBtn);
+                document.body.appendChild(bar);
+            }
+        }
+
+        // Maintenance Overlay
+        const existingMaint = document.getElementById('site-maintenance-overlay');
+        if (existingMaint) existingMaint.remove();
+        if (cfg.maintenance_enabled) {
+            const ov = document.createElement('div');
+            ov.id = 'site-maintenance-overlay';
+            ov.className = 'site-maintenance-overlay';
+            const card = document.createElement('div');
+            card.className = 'site-maintenance-card';
+            const titleEl = document.createElement('h2');
+            titleEl.textContent = String(cfg.maintenance_title || 'メンテナンス中');
+            const msgEl = document.createElement('p');
+            msgEl.textContent = String(cfg.maintenance_message || '現在サーバーの調整作業を行っています。再開までしばらくお待ちください。');
+            const linkEl = document.createElement('a');
+            linkEl.href = 'https://discord.gg/T3nsMNWyzA';
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.className = 'btn btn-discord-nav';
+            linkEl.innerHTML = '<i class="fa-brands fa-discord"></i> Discordで最新状況を確認';
+            card.appendChild(titleEl);
+            card.appendChild(msgEl);
+            card.appendChild(linkEl);
+            ov.appendChild(card);
+            document.body.appendChild(ov);
+        }
+    };
+
+    fetch('https://admin-api.motii.net/api/public/site-config', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(cfg => { if (cfg) applyLiveSiteConfig(cfg); })
+        .catch(() => {});
 
     // 7. Pause offscreen cosmetic videos on index.html to save mobile GPU/battery
     const cosmeticVideos = document.querySelectorAll('.cosmetic-video');
