@@ -150,7 +150,7 @@
             p.classList.toggle('active', p.id === `tab-${tab}`);
         });
         $('topbar-title').textContent = TAB_TITLES[tab] || tab;
-        $('sidebar').classList.remove('open');
+        closeSidebar();
 
         if (tab === 'overview') loadOverview();
         else if (tab === 'console') loadConsole();
@@ -518,8 +518,20 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
     });
 
-    $('sidebar-open-btn').addEventListener('click', () => $('sidebar').classList.add('open'));
-    $('sidebar-close-btn').addEventListener('click', () => $('sidebar').classList.remove('open'));
+    function openSidebar() {
+        $('sidebar').classList.add('open');
+        const bd = $('sidebar-backdrop');
+        if (bd) bd.classList.remove('hidden');
+    }
+    function closeSidebar() {
+        $('sidebar').classList.remove('open');
+        const bd = $('sidebar-backdrop');
+        if (bd) bd.classList.add('hidden');
+    }
+    $('sidebar-open-btn').addEventListener('click', openSidebar);
+    $('sidebar-close-btn').addEventListener('click', closeSidebar);
+    const sidebarBackdrop = $('sidebar-backdrop');
+    if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
 
     $('global-refresh-btn').addEventListener('click', () => switchTab(state.activeTab));
 

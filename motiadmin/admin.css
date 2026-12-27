@@ -20,7 +20,17 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+html, body {
+    height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+}
 .hidden { display: none !important; }
 
 /* Login Screen */
@@ -166,7 +176,15 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 }
 
 /* App Shell */
-.app-shell { display: flex; min-height: 100vh; }
+.app-shell { display: flex; min-height: 100vh; max-width: 100%; overflow-x: clip; }
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 14, 0.62);
+    backdrop-filter: blur(3px);
+    z-index: 45;
+}
 
 .sidebar {
     width: 256px;
@@ -275,6 +293,8 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 1.25rem 1.35rem;
+    min-width: 0;
+    max-width: 100%;
 }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
 .panel-head.wrap { flex-wrap: wrap; }
@@ -379,7 +399,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 .chip-btn:hover { background: rgba(56, 189, 248, 0.2); }
 
 /* Table */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .data-table th {
     text-align: left;
@@ -535,10 +555,32 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
     .mobile-only { display: inline-flex; }
     .sidebar {
         position: fixed;
-        left: -280px;
-        transition: left 0.28s ease;
+        left: 0;
+        top: 0;
+        max-width: 82vw;
+        transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.28s ease, visibility 0.28s;
     }
-    .sidebar.open { left: 0; }
+    .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .topbar { padding: 0 0.85rem; }
+    .topbar-time { display: none; }
     .kpi-grid, .two-col-form, .theme-cards { grid-template-columns: 1fr; }
-    .content { padding: 1rem; }
+    .content { padding: 0.9rem; }
+    .panel { padding: 1rem; }
+    .toolbar { width: 100%; }
+    .input-sm { min-width: 0; width: 100%; font-size: 16px; }
+    .field input, .field select, .console-input-row input, .inline-form input { font-size: 16px; }
+    .console-screen { height: 46vh; min-height: 240px; max-height: 360px; }
+    .console-input-row { gap: 0.45rem; }
+    .console-input-row input { min-width: 0; }
+    .inline-form { flex-direction: column; }
+    .login-card { padding: 1.5rem 1.2rem; }
+    .login-footer { flex-wrap: wrap; gap: 0.5rem; }
+    .admin-toast { left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); text-align: center; }
 }
