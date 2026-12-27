@@ -427,6 +427,28 @@ document.addEventListener('DOMContentLoaded', () => {
         .then(cfg => { if (cfg) applyLiveSiteConfig(cfg); })
         .catch(() => {});
 
+    // 6b. Privacy-friendly, non-blocking page view telemetry beacon (zero preflight, excludes /motiadmin)
+    if (!location.pathname.startsWith('/motiadmin')) {
+        try {
+            const params = new URLSearchParams(location.search || '');
+            const w = window.innerWidth || 1024;
+            const screenType = w <= 768 ? 'mobile' : (w <= 1024 ? 'tablet' : 'desktop');
+            const payload = JSON.stringify({
+                path: location.pathname || '/',
+                referrer: document.referrer || '',
+                utm_source: params.get('utm_source') || '',
+                screen: screenType,
+                lang: navigator.language || '',
+            });
+            fetch('https://admin-api.motii.net/api/public/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                body: payload,
+                keepalive: true,
+            }).catch(() => {});
+        } catch (_) {}
+    }
+
     // 7. Pause offscreen cosmetic videos on index.html to save mobile GPU/battery
     const cosmeticVideos = document.querySelectorAll('.cosmetic-video');
     if (cosmeticVideos.length > 0 && 'IntersectionObserver' in window) {

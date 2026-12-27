@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="admin.css?v=2">
+    <link rel="stylesheet" href="admin.css?v=3">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
     <!-- Login View -->
@@ -86,6 +87,9 @@
             <nav class="sidebar-nav">
                 <button type="button" class="nav-item active" data-tab="overview">
                     <i class="fa-solid fa-gauge-high"></i><span>概要・監視</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="analytics">
+                    <i class="fa-solid fa-chart-pie"></i><span>アクセス解析</span>
                 </button>
                 <button type="button" class="nav-item" data-tab="console">
                     <i class="fa-solid fa-terminal"></i><span>コンソール・電源</span>
@@ -163,6 +167,23 @@
 
                     <div class="two-col-grid">
                         <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-chart-area"></i> サイトアクセス推移（24時間）</h3>
+                                <button type="button" class="btn btn-ghost btn-xs" data-goto-tab="analytics">詳細グラフへ</button>
+                            </div>
+                            <div class="chart-box chart-sm"><canvas id="chart-ov-traffic"></canvas></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-wave-square"></i> VPS 負荷 &amp; オンライン推移</h3>
+                                <span class="badge" id="ov-chart-pts">リアルタイム</span>
+                            </div>
+                            <div class="chart-box chart-sm"><canvas id="chart-ov-server"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="two-col-grid">
+                        <div class="panel">
                             <div class="panel-head">
                                 <h3><i class="fa-solid fa-bolt"></i> クイック操作・稼働詳細</h3>
                                 <span class="badge" id="ov-power-badge">待機中</span>
@@ -201,6 +222,168 @@
                                 <div class="kv-row"><span>お知らせバナー</span><strong id="ov-site-ann">--</strong></div>
                                 <div class="kv-row"><span>メンテナンス表示</span><strong id="ov-site-maint">--</strong></div>
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ANALYTICS -->
+                <section id="tab-analytics" class="tab-panel">
+                    <div class="analytics-topbar">
+                        <div class="range-pills" id="analytics-range-pills">
+                            <button type="button" class="range-pill" data-range="24h">24時間</button>
+                            <button type="button" class="range-pill active" data-range="7d">7日間</button>
+                            <button type="button" class="range-pill" data-range="30d">30日間</button>
+                            <button type="button" class="range-pill" data-range="all">全期間</button>
+                        </div>
+                        <div class="analytics-live-chip">
+                            <span class="dot dot-ok"></span>
+                            <span>直近5分アクティブ: <strong id="an-active-5m">0</strong>人</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>総アクセス数 (PV)</span><i class="fa-solid fa-eye kpi-icon sky"></i></div>
+                            <div class="kpi-val" id="an-total-pv">0</div>
+                            <div class="kpi-sub" id="an-today-pv">本日: 0 PV</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>ユニーク訪問者 (UU)</span><i class="fa-solid fa-user-check kpi-icon indigo"></i></div>
+                            <div class="kpi-val" id="an-total-uu">0</div>
+                            <div class="kpi-sub" id="an-today-uu">本日: 0 UU / スマホ率 0%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>最多アクセス国</span><i class="fa-solid fa-earth-asia kpi-icon emerald"></i></div>
+                            <div class="kpi-val kpi-val-text" id="an-top-country">--</div>
+                            <div class="kpi-sub" id="an-top-country-sub">割合: --%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-head"><span>最多流入元リンク</span><i class="fa-solid fa-link kpi-icon amber"></i></div>
+                            <div class="kpi-val kpi-val-text" id="an-top-ref">--</div>
+                            <div class="kpi-sub" id="an-top-ref-sub">割合: --%</div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Area Chart -->
+                    <div class="panel">
+                        <div class="panel-head wrap">
+                            <h3><i class="fa-solid fa-chart-line"></i> アクセス推移（PV &amp; ユニーク訪問者）</h3>
+                            <span class="muted-note" style="margin:0;">グラフにカーソルを合わせると詳細な件数が表示されます</span>
+                        </div>
+                        <div class="chart-box chart-lg"><canvas id="chart-an-timeline"></canvas></div>
+                    </div>
+
+                    <!-- Donut Row: Country & Referrer -->
+                    <div class="two-col-grid">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-globe"></i> 国・地域別アクセス（円グラフ）</h3>
+                                <span class="badge" id="an-country-badge">GeoIP集計</span>
+                            </div>
+                            <div class="donut-layout">
+                                <div class="donut-canvas-wrap">
+                                    <canvas id="chart-an-countries"></canvas>
+                                    <div class="donut-center">
+                                        <strong id="an-country-center-val">0</strong>
+                                        <span>PV</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-list" id="an-country-list">
+                                    <div class="empty-note">データ収集中...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h3><i class="fa-solid fa-share-nodes"></i> 流入元リンク別（どこから来たか）</h3>
+                                <span class="badge" id="an-ref-badge">リファラー解析</span>
+                            </div>
+                            <div class="donut-layout">
+                                <div class="donut-canvas-wrap">
+                                    <canvas id="chart-an-referrers"></canvas>
+                                    <div class="donut-center">
+                                        <strong id="an-ref-center-val">0</strong>
+                                        <span>件</span>
+                                    </div>
+                                </div>
+                                <div class="breakdown-list" id="an-ref-list">
+                                    <div class="empty-note">データ収集中...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Col Breakdown: Domains, Device, OS/Browser -->
+                    <div class="three-col-grid">
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-arrow-up-right-from-square"></i> 踏まれたリンク元ドメイン</h3>
+                            </div>
+                            <div class="breakdown-list tall" id="an-domain-list">
+                                <div class="empty-note">データ収集中...</div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-mobile-screen"></i> デバイス比率</h3>
+                            </div>
+                            <div class="chart-box chart-donut-sm"><canvas id="chart-an-devices"></canvas></div>
+                            <div class="breakdown-list compact-list" id="an-device-list"></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-window-maximize"></i> OS / ブラウザ</h3>
+                                <div class="mini-switch">
+                                    <button type="button" class="mini-switch-btn active" data-osmode="os">OS</button>
+                                    <button type="button" class="mini-switch-btn" data-osmode="browser">ブラウザ</button>
+                                </div>
+                            </div>
+                            <div class="chart-box chart-donut-sm"><canvas id="chart-an-osbrowser"></canvas></div>
+                            <div class="breakdown-list compact-list" id="an-osbrowser-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Charts: Pages & Server Metrics -->
+                    <div class="two-col-grid">
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-file-lines"></i> ページ別アクセスランキング</h3>
+                            </div>
+                            <div class="chart-box chart-md"><canvas id="chart-an-pages"></canvas></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head compact">
+                                <h3><i class="fa-solid fa-server"></i> VPS CPU・メモリ・オンライン人数推移</h3>
+                            </div>
+                            <div class="chart-box chart-md"><canvas id="chart-an-server"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Visits Table -->
+                    <div class="panel">
+                        <div class="panel-head wrap">
+                            <h3><i class="fa-solid fa-list-ul"></i> 最新のリアルタイムアクセス履歴</h3>
+                            <span class="muted-note" style="margin:0;">直近40件（管理画面アクセス・クローラー自動除外）</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>日時 (JST)</th>
+                                        <th>国・地域</th>
+                                        <th>閲覧ページ</th>
+                                        <th>流入元（リンク元）</th>
+                                        <th>端末 / OS / ブラウザ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="an-recent-tbody">
+                                    <tr><td colspan="5" class="empty-cell">まだアクセスデータがありません。公式サイトを開くと即座に反映されます。</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -481,6 +664,6 @@
     <!-- Toast -->
     <div id="admin-toast" class="admin-toast"></div>
 
-    <script src="admin.js?v=2"></script>
+    <script src="admin.js?v=3"></script>
 </body>
 </html>

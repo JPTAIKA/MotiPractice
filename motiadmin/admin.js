@@ -7,12 +7,22 @@
         username: '',
         totpEnabled: false,
         activeTab: 'overview',
+        analyticsRange: '7d',
+        osBrowserMode: 'os',
+        lastAnalyticsData: null,
+        charts: {},
         consoleLines: [],
         cmdHistory: [],
         cmdHistoryIdx: -1,
         players: [],
         pollTimer: null,
     };
+
+    const CHART_PALETTE = [
+        '#38bdf8', '#818cf8', '#34d399', '#fbbf24',
+        '#f472b6', '#22d3ee', '#a78bfa', '#fb7185',
+        '#60a5fa', '#94a3b8',
+    ];
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '')
@@ -135,6 +145,7 @@
 
     const TAB_TITLES = {
         overview: '概要・監視',
+        analytics: 'アクセス解析',
         console: 'コンソール・電源',
         players: 'プレイヤー・Firebase',
         site: '公式サイト管理',
@@ -152,7 +163,8 @@
         $('topbar-title').textContent = TAB_TITLES[tab] || tab;
         closeSidebar();
 
-        if (tab === 'overview') loadOverview();
+        if (tab === 'overview') { loadOverview(); loadOverviewCharts(); }
+        else if (tab === 'analytics') loadAnalytics();
         else if (tab === 'console') loadConsole();
         else if (tab === 'players') { loadPlayers(false); loadModeration(); }
         else if (tab === 'site') loadSiteConfig();
@@ -249,6 +261,349 @@
             $('ov-site-maint').textContent = sc.maintenance_enabled ? 'ON（メンテ表示中）' : 'OFF';
         } catch (err) {
             showToast(`概要の取得に失敗: ${err.message}`, true);
+        }
+    }
+
+    // --- Charts & Analytics ---
+    function renderOrReplaceChart(key, canvasId, config) {
+        if (typeof window.Chart === 'undefined') return;
+        const canvas = $(canvasId);
+        if (!canvas) return;
+        if (state.charts[key]) {
+            state.charts[key].destroy();
+            delete state.charts[key];
+        }
+        state.charts[key] = new window.Chart(canvas.getContext('2d'), config);
+    }
+
+    function renderBreakdownList(containerId, items, showExtraTag = false) {
+        const el = $(containerId);
+        if (!el) return;
+        if (!items || items.length === 0) {
+            el.innerHTML = '<div class="empty-note">データ収集中です（公式サイトへの訪問があると自動集計されます）</div>';
+            return;
+        }
+        el.innerHTML = items.map((it, idx) => {
+            const col = CHART_PALETTE[idx % CHART_PALETTE.length];
+            const extra = showExtraTag && it.extra ? ` <span class="mini-tag">${esc(it.extra)}</span>` : '';
+            return `
+                <div class="bk-item">
+                    <div class="bk-row">
+                        <span class="bk-label"><span class="bk-swatch" style="background:${col}"></span>${esc(it.name)}${extra}</span>
+                        <span class="bk-val">${it.count}件 (${it.pct}%)</span>
+                    </div>
+                    <div class="bk-track"><div class="bk-fill" style="width:${Math.max(2, it.pct)}%;background:${col}"></div></div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function buildDonutConfig(items) {
+        const hasData = items && items.length > 0;
+        const labels = hasData ? items.map((i) => i.name) : ['データなし'];
+        const values = hasData ? items.map((i) => i.count) : [1];
+        const colors = hasData ? items.map((_, idx) => CHART_PALETTE[idx % CHART_PALETTE.length]) : ['rgba(148,174,201,0.18)'];
+        return {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: colors,
+                    borderColor: '#0d1b2f',
+                    borderWidth: 2,
+                    hoverOffset: 6,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: hasData,
+                        backgroundColor: 'rgba(7, 17, 31, 0.94)',
+                        borderColor: 'rgba(56, 189, 248, 0.35)',
+                        borderWidth: 1,
+                        titleColor: '#eaf3ff',
+                        bodyColor: '#cbd5e1',
+                        callbacks: {
+                            label: (ctx) => {
+                                const it = items[ctx.dataIndex];
+                                return it ? ` ${it.name}: ${it.count}件 (${it.pct}%)` : '';
+                            },
+                        },
+                    },
+                },
+            },
+        };
+    }
+
+    function buildTrafficLineConfig(timeline, compact = false) {
+        const labels = (timeline || []).map((t) => t.label);
+        const pvData = (timeline || []).map((t) => t.pv);
+        const uuData = (timeline || []).map((t) => t.uu);
+        return {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'PV（閲覧数）',
+                        data: pvData,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.16)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: compact ? 2 : 3,
+                        pointHoverRadius: 5,
+                        borderWidth: 2.2,
+                    },
+                    {
+                        label: 'UU（ユニーク訪問者）',
+                        data: uuData,
+                        borderColor: '#818cf8',
+                        backgroundColor: 'rgba(129, 140, 248, 0.08)',
+                        borderDash: [5, 4],
+                        fill: false,
+                        tension: 0.35,
+                        pointRadius: compact ? 1.5 : 2.5,
+                        pointHoverRadius: 5,
+                        borderWidth: 2,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        display: !compact,
+                        labels: { color: '#94aec9', boxWidth: 12, font: { size: 12 } },
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(7, 17, 31, 0.94)',
+                        borderColor: 'rgba(56, 189, 248, 0.35)',
+                        borderWidth: 1,
+                    },
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#7c93ad', maxTicksLimit: compact ? 6 : 12, font: { size: 11 } },
+                        grid: { color: 'rgba(56, 189, 248, 0.06)' },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#7c93ad', precision: 0, font: { size: 11 } },
+                        grid: { color: 'rgba(56, 189, 248, 0.08)' },
+                    },
+                },
+            },
+        };
+    }
+
+    function buildServerWaveConfig(srvTimeline, compact = false) {
+        const list = srvTimeline && srvTimeline.length > 0
+            ? srvTimeline
+            : [{ label: '現在', cpu: 0, mem_pct: 0, online_players: 0 }];
+        return {
+            type: 'line',
+            data: {
+                labels: list.map((s) => s.label),
+                datasets: [
+                    {
+                        label: 'CPU %',
+                        data: list.map((s) => s.cpu),
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 1.5,
+                        borderWidth: 2,
+                        yAxisID: 'yPct',
+                    },
+                    {
+                        label: 'メモリ %',
+                        data: list.map((s) => s.mem_pct),
+                        borderColor: '#34d399',
+                        fill: false,
+                        tension: 0.35,
+                        pointRadius: 1.5,
+                        borderWidth: 2,
+                        yAxisID: 'yPct',
+                    },
+                    {
+                        label: 'オンライン人数',
+                        data: list.map((s) => s.online_players),
+                        borderColor: '#fbbf24',
+                        backgroundColor: 'rgba(251, 191, 36, 0.15)',
+                        borderDash: [4, 3],
+                        fill: false,
+                        tension: 0.25,
+                        pointRadius: 2,
+                        borderWidth: 2,
+                        yAxisID: 'yPlayers',
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: '#94aec9', boxWidth: 10, font: { size: 11 } },
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(7, 17, 31, 0.94)',
+                        borderColor: 'rgba(56, 189, 248, 0.35)',
+                        borderWidth: 1,
+                    },
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#7c93ad', maxTicksLimit: compact ? 6 : 10, font: { size: 10 } },
+                        grid: { color: 'rgba(56, 189, 248, 0.06)' },
+                    },
+                    yPct: {
+                        type: 'linear',
+                        position: 'left',
+                        min: 0,
+                        max: 100,
+                        ticks: { color: '#7c93ad', callback: (v) => `${v}%`, font: { size: 10 } },
+                        grid: { color: 'rgba(56, 189, 248, 0.08)' },
+                    },
+                    yPlayers: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        ticks: { color: '#fbbf24', precision: 0, font: { size: 10 } },
+                        grid: { drawOnChartArea: false },
+                    },
+                },
+            },
+        };
+    }
+
+    function renderOsBrowserChart() {
+        const data = state.lastAnalyticsData;
+        if (!data) return;
+        const items = state.osBrowserMode === 'browser' ? (data.browsers || []) : (data.os || []);
+        renderOrReplaceChart('anOsBrowser', 'chart-an-osbrowser', buildDonutConfig(items));
+        renderBreakdownList('an-osbrowser-list', items, false);
+    }
+
+    async function loadOverviewCharts() {
+        try {
+            const data = await api('/api/analytics?range=24h');
+            renderOrReplaceChart('ovTraffic', 'chart-ov-traffic', buildTrafficLineConfig(data.timeline || [], true));
+            renderOrReplaceChart('ovServer', 'chart-ov-server', buildServerWaveConfig(data.server_timeline || [], true));
+            const ptsEl = $('ov-chart-pts');
+            if (ptsEl) ptsEl.textContent = `記録点: ${(data.server_timeline || []).length}`;
+        } catch {}
+    }
+
+    async function loadAnalytics() {
+        try {
+            const data = await api(`/api/analytics?range=${encodeURIComponent(state.analyticsRange)}`);
+            state.lastAnalyticsData = data;
+            const s = data.summary || {};
+
+            $('an-active-5m').textContent = s.active_5m ?? 0;
+            $('an-total-pv').textContent = (s.total_pv ?? 0).toLocaleString();
+            $('an-today-pv').textContent = `本日: ${s.today_pv ?? 0} PV`;
+            $('an-total-uu').textContent = (s.unique_visitors ?? 0).toLocaleString();
+            $('an-today-uu').textContent = `本日: ${s.today_uu ?? 0} UU / スマホ率 ${s.mobile_pct ?? 0}%`;
+            $('an-top-country').textContent = s.top_country || 'データなし';
+            $('an-top-country-sub').textContent = `全体の ${s.top_country_pct ?? 0}%`;
+            $('an-top-ref').textContent = s.top_referrer || 'データなし';
+            $('an-top-ref-sub').textContent = `全体の ${s.top_referrer_pct ?? 0}%`;
+
+            $('an-country-center-val').textContent = (s.total_pv ?? 0).toLocaleString();
+            $('an-ref-center-val').textContent = (s.total_pv ?? 0).toLocaleString();
+
+            renderOrReplaceChart('anTimeline', 'chart-an-timeline', buildTrafficLineConfig(data.timeline || [], false));
+            renderOrReplaceChart('anCountries', 'chart-an-countries', buildDonutConfig(data.countries || []));
+            renderBreakdownList('an-country-list', data.countries || [], true);
+
+            renderOrReplaceChart('anReferrers', 'chart-an-referrers', buildDonutConfig(data.referrers || []));
+            renderBreakdownList('an-ref-list', data.referrers || [], false);
+
+            renderBreakdownList('an-domain-list', data.ref_domains || [], true);
+
+            renderOrReplaceChart('anDevices', 'chart-an-devices', buildDonutConfig(data.devices || []));
+            renderBreakdownList('an-device-list', data.devices || [], false);
+
+            renderOsBrowserChart();
+
+            // Pages horizontal bar chart
+            const pages = data.pages || [];
+            renderOrReplaceChart('anPages', 'chart-an-pages', {
+                type: 'bar',
+                data: {
+                    labels: pages.length ? pages.map((p) => p.name) : ['データなし'],
+                    datasets: [{
+                        label: 'PV',
+                        data: pages.length ? pages.map((p) => p.count) : [0],
+                        backgroundColor: pages.map((_, i) => CHART_PALETTE[i % CHART_PALETTE.length]),
+                        borderRadius: 6,
+                        barThickness: 22,
+                    }],
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(7, 17, 31, 0.94)',
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            borderWidth: 1,
+                        },
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { color: '#7c93ad', precision: 0 },
+                            grid: { color: 'rgba(56, 189, 248, 0.08)' },
+                        },
+                        y: {
+                            ticks: { color: '#eaf3ff', font: { size: 12, weight: '600' } },
+                            grid: { display: false },
+                        },
+                    },
+                },
+            });
+
+            renderOrReplaceChart('anServer', 'chart-an-server', buildServerWaveConfig(data.server_timeline || [], false));
+
+            const tbody = $('an-recent-tbody');
+            const visits = data.recent_visits || [];
+            if (visits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">まだアクセスデータがありません。公式サイトを開くと即座に反映されます。</td></tr>';
+            } else {
+                tbody.innerHTML = visits.map((v) => {
+                    const loc = v.region ? `${v.country_name} (${v.region})` : v.country_name;
+                    const refText = v.ref_domain && v.ref_domain !== '直接 / なし'
+                        ? `<span class="mini-tag loc">${esc(v.ref_category)}</span> <small style="color:var(--text-sub)">${esc(v.ref_domain)}</small>`
+                        : `<span class="mini-tag">${esc(v.ref_category)}</span>`;
+                    return `
+                        <tr>
+                            <td style="font-family:var(--font-mono);white-space:nowrap;">${esc(v.time)}</td>
+                            <td><strong>${esc(loc)}</strong> <small style="color:var(--text-muted)">${esc(v.country_code)}</small></td>
+                            <td><code>${esc(v.path)}</code></td>
+                            <td>${refText}</td>
+                            <td>${esc(v.device)} / ${esc(v.os_name)} / ${esc(v.browser)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        } catch (err) {
+            showToast(`アクセス解析の取得失敗: ${err.message}`, true);
         }
     }
 
@@ -700,6 +1055,24 @@
     });
 
     $('audit-refresh-btn').addEventListener('click', loadAudit);
+
+    document.querySelectorAll('#analytics-range-pills .range-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#analytics-range-pills .range-pill').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.analyticsRange = btn.dataset.range || '7d';
+            loadAnalytics();
+        });
+    });
+
+    document.querySelectorAll('.mini-switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.mini-switch-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.osBrowserMode = btn.dataset.osmode || 'os';
+            renderOsBrowserChart();
+        });
+    });
 
     // --- Boot ---
     (async () => {
